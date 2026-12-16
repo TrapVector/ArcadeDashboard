@@ -81,3 +81,10 @@ Format:
 - **Alternatives:** A "+5" button; automatic reset at closing time; refill-plus-extras as one event; entering the menu by hand.
 - **Who:** Jeff
 - **Revisit if:** Staff find the tracker buttons crowded.
+
+## 2026-12-16 — Spec batch 4: slushie flavours, close-out, capacity, data
+- **Context:** M0 stage 3, batch 4.
+- **Decision:** Slushie flavour per bowl is configurable and tied to a stock item, so refills are disambiguated by flavour. Closing the day is blocked until every line is served or voided. Capacity warnings change colour and icon, no sound. The capacity graph compares with the last day of the same day profile as ArcadeHub (term-time weekday; weekend or holiday weekday). Nothing is deleted: audit data; staff are deactivated.
+- **Alternatives:** Two fixed flavour buttons; same-weekday-last-week comparison.
+- **Who:** Jeff
+- **Revisit if:** More slushie bowls or new refillable products arrive.

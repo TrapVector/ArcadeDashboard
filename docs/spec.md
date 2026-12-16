@@ -83,7 +83,7 @@ Principle (Jeff, 2026-12-16): **as automatic as possible.** If staff don't need 
 - R15. A held line records a reason (for example, popcorn empty). An unserveable line ends as a substitution or a refund (the refund itself is done on the till).
 - R16. The kitchen tablet chimes (in-app sound) once for each new kitchen order. A repeat chime, while nobody has started the order, can be turned on or off, and its delay is a setting (default: on, 2 minutes).
 - R17. Open lines age visibly: amber at 5 minutes and red at 10 by default, both settings. Time from sale to details, and from sale to served, is recorded per line.
-- R18. In M1 an end-of-day "still open" view lists every open line; the Shift Lead clears it before leaving. There is no sign-off step until checklists move in.
+- R18. In M1 an end-of-day "still open" view lists every open line. The Shift Lead closes out the day (which also resets Capacity, R24), and closing is blocked until every line is served or voided with a reason. There is no checklist sign-off until checklists move in.
 
 ### 4.5 Alerts
 
@@ -97,13 +97,14 @@ Principle (Jeff, 2026-12-16): **as automatic as possible.** If staff don't need 
 
 - R21. The Capacity widget has two big buttons, +1 and −1, easy to hit without looking while watching the door. Nothing else on it needs a tap. Fast, easy, simple.
 - R22. The count never goes below 0.
-- R23. Limit 110 (machine seats, a setting), with warnings at 90% and 100%.
+- R23. Limit 110 (machine seats, a setting), with warnings at 90% and 100%. A warning changes the widget's colour and icon; no sound.
 - R24. The count is not reset automatically. The Shift Lead closes out the day, which drops any left-over count to 0 and keeps the day's history.
-- R25. A graph shows the count over time. The 1-hour look-ahead (expected departures and booked arrivals) comes in M2.
+- R25. A graph shows today's count over time, with a faint comparison line: the most recent past day of the same day profile as ArcadeHub uses (term-time weekday, or weekend / school-holiday weekday; source O4). The 1-hour look-ahead (expected departures and booked arrivals) comes in M2.
 
 ### 4.8 Quick tracker
 
-- R26. Every refill is its own top-level button, one tap each, with no follow-up prompt: popcorn refill, slushie refill (one button per slushie flavour, two flavours), new popcorn bag, new slushie cup. They are separate events, not one combined event.
+- R26. Every refill is its own top-level button, one tap each, with no follow-up prompt: popcorn refill, a slushie refill button for each of the machine's two bowls, new popcorn bag, new slushie cup. They are separate events, not one combined event.
+- R26a. Each slushie bowl has a current flavour, chosen from a configurable list of flavours, each tied to its stock item (syrup). The bowl's button shows the flavour, and its refill records that flavour's stock item. Staff change a bowl's flavour on the widget (PIN needed); the change is an event, so every refill is attributed to the flavour in the bowl at the time.
 - R27. Refills aren't on the till, so these taps are their only record. Each tap becomes stock movements through the item's recipe.
 
 ### 4.9 Menu, recipes and stock items
@@ -118,7 +119,11 @@ Principle (Jeff, 2026-12-16): **as automatic as possible.** If staff don't need 
 
 ## 6. Data and state
 
-<!-- FILL: what is stored, where, for how long, and what happens if storage fails or the data is old or corrupt. Mark anything that identifies a person. -->
+- Postgres (Neon) holds all data: current-state tables plus a business-events table, written in one transaction through the service layer. Capacity taps, refills and (M3) temperature checks are insert-only, enforced by database permissions; a correction is a new row pointing at the one it replaces.
+- Kept indefinitely: orders, lines, business events, capacity and refill records. Volume is a few thousand events on a big day.
+- Nothing is deleted: this is audit data. Staff who leave are deactivated, not deleted, so history still shows who did what. Staff records hold only a display name, role and hashed PIN.
+- Identifying data: staff display names, and the till staff member recorded on each sale. Customer details are not stored in M1.
+- Real data never goes in the repo; fixtures are synthetic.
 
 ## 7. Errors and edge cases
 
@@ -139,6 +144,8 @@ Numbered for good (O1, O2, …); numbers are never reused. Strike a question thr
 - **O1. How close must tracked stock usage be to the stock take to count as a match?** Postponed by Jeff, 2026-12-16. Blocks: the stock-accuracy check after M2.
 
 - ~~**O3. When an unmapped till product is mapped later, are its past lines back-filled?**~~ Resolved 2026-12-16: yes, back-filled (R4).
+
+- **O4. Where does the dashboard get school periods for the day profile (R25)?** ArcadeHub keeps Hertfordshire school periods and bank holidays. Blocks: M1 (capacity graph comparison).
 
 <!-- FILL: questions from spec review rounds, e.g.
 - ~~**O1. What happens at midnight?**~~ Resolved YYYY-MM-DD: see §4.3.
