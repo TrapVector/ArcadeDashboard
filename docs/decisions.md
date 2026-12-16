@@ -74,3 +74,10 @@ Format:
 - **Alternatives:** Chime once only; sign-off step in M1.
 - **Who:** Jeff (as recommended, plus the repeat-chime toggle)
 - **Revisit if:** Staff find the chime or colours noisy after a few shifts.
+
+## 2026-12-16 — Spec batch 3: Capacity, Quick tracker, menu import
+- **Context:** M0 stage 3, batch 3.
+- **Decision:** Capacity is two big +1/−1 buttons, nothing more. No automatic reset: the Shift Lead closes out the day, dropping any left-over count. Quick tracker has every refill as its own top-level one-tap button (popcorn refill, two slushie flavour refills, new bag, new cup), not combined events. Menu, recipes, stock items and mappings load from one repeatable import format; the stock sheet stays master.
+- **Alternatives:** A "+5" button; automatic reset at closing time; refill-plus-extras as one event; entering the menu by hand.
+- **Who:** Jeff
+- **Revisit if:** Staff find the tracker buttons crowded.

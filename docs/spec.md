@@ -93,6 +93,25 @@ Principle (Jeff, 2026-12-16): **as automatic as possible.** If staff don't need 
 
 - R20. Taps, details and prep actions keep working through a short internet outage: they queue on the tablet and are sent, in order, when the connection returns. Till sales arrive late in that case, because they come from Good Till.
 
+### 4.7 Capacity
+
+- R21. The Capacity widget has two big buttons, +1 and −1, easy to hit without looking while watching the door. Nothing else on it needs a tap. Fast, easy, simple.
+- R22. The count never goes below 0.
+- R23. Limit 110 (machine seats, a setting), with warnings at 90% and 100%.
+- R24. The count is not reset automatically. The Shift Lead closes out the day, which drops any left-over count to 0 and keeps the day's history.
+- R25. A graph shows the count over time. The 1-hour look-ahead (expected departures and booked arrivals) comes in M2.
+
+### 4.8 Quick tracker
+
+- R26. Every refill is its own top-level button, one tap each, with no follow-up prompt: popcorn refill, slushie refill (one button per slushie flavour, two flavours), new popcorn bag, new slushie cup. They are separate events, not one combined event.
+- R27. Refills aren't on the till, so these taps are their only record. Each tap becomes stock movements through the item's recipe.
+
+### 4.9 Menu, recipes and stock items
+
+- R28. The stock sheet ("Continue Hemel – Stock System") stays the master for stock items, counts and ordering. Stock items use the stock sheet's IDs.
+- R29. Menu items, recipes, choice groups, stock items and till mappings are loaded from files in one documented import format (contract: `docs/menu-import-format.md`, stage 4), which Jeff exports and imports himself. Imports are repeatable: re-running the same file changes nothing, and a changed file updates what changed. Real menu data never goes in the repo.
+- R30. A Manager can also edit menu items and settings in the admin site.
+
 ## 5. Interfaces
 
 <!-- FILL: screens (for a UI), commands and flags (for a CLI), endpoints (for an API), or public functions (for a library). For each: what's on it, what it does, and how you get to it. Reference mockups or the design system if there are any. -->
