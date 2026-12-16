@@ -32,3 +32,10 @@ Format:
 - **Alternatives:** Reading the docs through Jeff's desktop browser.
 - **Who:** Jeff approved; Claude proposed (M0 stage 0)
 - **Revisit if:** Stage 7 defines a dedicated environment for this repo; move the hosts there.
+
+## 2026-12-16 — Stage 0: Jeff's working preferences
+- **Context:** M0 stage 0 questions.
+- **Decision:** Jeff is the product owner and reviewer; Claude writes all the code (Jeff reads the Python and skims the TypeScript). A few hours a week of review, at most two sessions at once. Questions come 3 to 5 at a time with a recommendation each. British English, plain and short, for docs and staff-facing text. Nobody else is named in the docs, because the repo is public.
+- **Alternatives:** Larger question batches; more parallel sessions.
+- **Who:** Jeff (all as Claude recommended)
+- **Revisit if:** Review time or trust in parallel sessions changes.
