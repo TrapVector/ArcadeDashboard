@@ -60,3 +60,10 @@ Format:
 - **Alternatives:** Measure only items party food doesn't use; measure only party-free weeks.
 - **Who:** Jeff
 - **Revisit if:** M2 is re-scoped.
+
+## 2026-12-16 — Spec batch 1: till sales
+- **Context:** M0 stage 3, batch 1.
+- **Decision:** As automatic as possible: staff are only interrupted when they need to act. Lines with no station and no choices are served and closed automatically. Every till product must be mapped; an unmapped product is an error logged for a Manager, never blocking staff. Till refunds void lines automatically where Good Till allows. A Manager sets staff PINs (the POS Pro ones). Tablets are landscape and touch only.
+- **Alternatives:** Staff set their own PIN with a one-off code; staff tap every line.
+- **Who:** Jeff
+- **Revisit if:** Good Till's events can't support automatic voids (E1).

@@ -48,7 +48,33 @@ Non-goals (see §9): no phone version, no stock counting on the tablet or replac
 
 ## 4. Core behaviour
 
-<!-- FILL: the rules. Define terms first, then rules as short bullets, each specific enough to become a named test ("A task can't be completed while it has unfinished subtasks"). Subsections per area (4.1, 4.2 …). Link data definitions to contract docs rather than repeating them. -->
+Principle (Jeff, 2026-12-16): **as automatic as possible.** If staff don't need to intervene, they aren't interrupted.
+
+### 4.1 Terms
+
+- **Order:** one sale, booking or manual order, with one or more **lines**. Sources: till (Good Till), booking (M2), manual.
+- **Line:** one item on an order. Its state moves `needs details → ready to prep → served` (bar) or `→ cooking → ready → served` (kitchen), or ends `held` or `voided`. The order's status is worked out from its lines.
+- **Menu item:** what a till product or booking add-on maps to: fixed components, **choice slots** ("1 soft drink from group"), a station (or none), prep lead time, holding limits.
+- **Station:** where a line is prepared: bar or kitchen. Items with no station need no preparation.
+- **Mapping:** the link from a till product to a menu item. Every till product must have one; products that aren't food or drink (such as game credit) map to "not tracked".
+
+### 4.2 Till orders
+
+- R1. A Good Till sale creates one order, with one line per item sold, recorded against the till and the staff member who rang it.
+- R2. A line whose menu item has no station and no choice slots is marked served automatically when the sale arrives, and never appears on a tablet.
+- R3. A line mapped to "not tracked" is recorded on the order and closed automatically; it creates no stock movement.
+- R4. A line whose till product has no mapping is an error: it is logged as an alert for a Manager to map later, and never blocks staff or appears in their queues. When the Manager maps it, the line is processed under the new mapping. <!-- confirm in review: back-fill (O3) -->
+- R5. Only lines that need a choice filled in, or preparation at a station, appear on a tablet.
+- R6. When a sale is refunded or voided on the till, its open lines are voided automatically, if Good Till sends that event (checked in experiment E1). Otherwise staff void them with a reason.
+- R7. There is no defer, skip or "unknown" option for a line. A genuine mistake is voided with a reason.
+
+### 4.3 Sign-in and roles
+
+- R8. The tablet is locked by default and shows the dashboard read-only. Any action other than R9's prompts for a PIN. It locks again after 2 minutes idle.
+- R9. Capacity +/- and Quick tracker refill taps work from the locked dashboard with no PIN, and are recorded against the device. A mis-tap is undone from the widget within a few seconds, or by the opposite tap, also with no PIN.
+- R10. PINs are the same as on POS Pro. A Manager sets each staff member's PIN (POS Pro PINs are manager-managed). PINs are stored hashed.
+- R11. Roles: **Staff** can do everything except the below. **Shift Lead** (and Manager) signs off open/close checklists. **Manager** edits past data and settings, and re-enters their PIN to confirm each manager action.
+- R12. Every action writes a business event recording who did it (or which device, for R9 taps), in the same transaction as the change.
 
 ## 5. Interfaces
 
@@ -75,6 +101,8 @@ Non-goals (see §9): no phone version, no stock counting on the tablet or replac
 Numbered for good (O1, O2, …); numbers are never reused. Strike a question through when it's resolved, with the date and where the answer went. Unresolved questions say which milestone they block.
 
 - **O1. How close must tracked stock usage be to the stock take to count as a match?** Postponed by Jeff, 2026-12-16. Blocks: the stock-accuracy check after M2.
+
+- **O3. When an unmapped till product is mapped later, are its past lines back-filled (creating stock movements), or only new sales?** Recommended: back-filled. Blocks: M1.
 
 <!-- FILL: questions from spec review rounds, e.g.
 - ~~**O1. What happens at midnight?**~~ Resolved YYYY-MM-DD: see §4.3.
