@@ -39,3 +39,10 @@ Format:
 - **Alternatives:** Larger question batches; more parallel sessions.
 - **Who:** Jeff (all as Claude recommended)
 - **Revisit if:** Review time or trust in parallel sessions changes.
+
+## 2026-12-16 — Stage 1: vision and goals
+- **Context:** M0 stage 1 questions.
+- **Decision:** Hosting budget £20–30 a month, unified with Jeff's other projects (ArcadeHub) where possible to pool resources. M1 optimises for getting onto the bar tablet fast and learning from real shifts, not polish; no fixed date, as soon as possible. A good experience: orders are clear, kitchen prep is smooth, nothing gets in the staff's way, and the tablet doesn't feel like extra work. M1 buy-in measure: 2 weeks of normal trading with no chasing for uptake and tracked stock levels matching stock takes.
+- **Alternatives:** A fixed launch date (February half term).
+- **Who:** Jeff
+- **Revisit if:** Hosting costs exceed the budget.

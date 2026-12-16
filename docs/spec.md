@@ -14,7 +14,7 @@ At its core is an **order pipeline**: every till sale, party booking or manual o
 
 Why build rather than buy: the till's items are shared from the franchise and grouped (one "Fanta" for every flavour, a meal deal with no drink or crisp choice) and can't take modifiers, so about 40% more stock leaves than the till records. Party food (Beyonk add-ons, Groupon, Day Out With The Kids) never reaches the till and is co-ordinated by memory. Bar and kitchen co-ordinate by shouting. Refills aren't recorded anywhere. Temperature checks and closing checklists are on paper or a Google Form. SumUp's own KDS runs off the same ambiguous till items and can't see bookings.
 
-A good experience: <!-- FILL: confirm in stage 1 (Q1.3) -->
+A good experience, in Jeff's words: orders are clear, kitchen prep is smooth and nothing gets in the staff's way. The tablet doesn't feel like extra work.
 
 ## 2. Users
 
@@ -37,11 +37,11 @@ M1 goal: deliver value and win staff buy-in.
 | Recorded stock usage matches what leaves the stockroom | Gap between stock-count usage and recorded usage closes from about 40% towards waste and genuine shrinkage only |
 | No missed or late party food (M2) | Prep tasks started on time; no party order served late |
 | Temperature checks on time with an auditable record (M3) | Checks done at each due time; records can't be altered |
-<!-- FILL: M1 buy-in measure (Q1.4) -->
+| M1: staff buy-in | For 2 weeks of normal trading: no chasing needed for uptake, and tracked stock levels match the stock takes (see O1) |
 
-Optimising for: <!-- FILL: Q1.2 -->
+Optimising for: getting it on the bar tablet fast and learning from real shifts, rather than polish. No fixed date; as soon as possible.
 
-Constraints: a small monthly hosting cost <!-- FILL: ceiling (Q1.1) -->; Jeff writes Python professionally and less TypeScript; the tablets above.
+Constraints: hosting up to £20–30 a month, shared with Jeff's other projects (ArcadeHub) where that pools resources; Jeff writes Python professionally and less TypeScript; the tablets above.
 
 Non-goals (see §9): no phone version, no stock counting on the tablet or replacement for the stock sheet, no system or push notifications, no payments or refunds (the till does that), no buzzer hardware integration, not shared with other franchise sites.
 
