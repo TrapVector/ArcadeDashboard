@@ -1,0 +1,34 @@
+# Decisions log
+
+Append-only. Newest at the bottom. Claude adds an entry for every judgment call made under "decide and log" in `CLAUDE.md`, and records Jeff's answers to questions ("Task 5: Jeff's answers on …"). Jeff adds entries for product decisions.
+
+To change a decision, add a new entry that says which one it replaces. Don't edit old entries, except to strike through text that's no longer true.
+
+This file merges with `merge=union` (see `.gitattributes`): when a session merges `main` into its branch, entries added on both sides are kept. GitHub's web conflict check ignores that setting, so sessions merge `main` locally before finishing. Always append at the very end.
+
+Format:
+
+```
+## YYYY-MM-DD — short title
+- **Context:** what prompted the decision
+- **Decision:** what was chosen
+- **Alternatives:** what else was considered
+- **Who:** Jeff / Claude (task #, PR link)
+- **Revisit if:** the condition that would reopen it
+```
+
+---
+
+## 2026-12-16 — Started from the project seed
+- **Context:** Milestone 0 setup of ArcadeDashboard.
+- **Decision:** Start from the Claude project seed, version 0.1.0, following `seed/m0-playbook.md`. `docs/brief.md` (design review of 15–16 Dec 2026) is the input; its decisions are carried into the spec and this log.
+- **Alternatives:** None considered.
+- **Who:** Claude (M0 stage 0)
+- **Revisit if:** Not applicable.
+
+## 2026-12-16 — Cloud environment allows the Good Till docs
+- **Context:** The brief links the Good Till webhook and API docs, which the default cloud network blocked.
+- **Decision:** Added `apidoc.thegoodtill.com` and `support.thegoodtill.com` to Jeff's Default cloud environment allowlist (Jeff approved). ArcadeHub is public and readable without changes.
+- **Alternatives:** Reading the docs through Jeff's desktop browser.
+- **Who:** Jeff approved; Claude proposed (M0 stage 0)
+- **Revisit if:** Stage 7 defines a dedicated environment for this repo; move the hosts there.
