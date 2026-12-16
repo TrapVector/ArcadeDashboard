@@ -63,7 +63,7 @@ Principle (Jeff, 2026-12-16): **as automatic as possible.** If staff don't need 
 - R1. A Good Till sale creates one order, with one line per item sold, recorded against the till and the staff member who rang it.
 - R2. A line whose menu item has no station and no choice slots is marked served automatically when the sale arrives, and never appears on a tablet.
 - R3. A line mapped to "not tracked" is recorded on the order and closed automatically; it creates no stock movement.
-- R4. A line whose till product has no mapping is an error: it is logged as an alert for a Manager to map later, and never blocks staff or appears in their queues. When the Manager maps it, the line is processed under the new mapping. <!-- confirm in review: back-fill (O3) -->
+- R4. A line whose till product has no mapping is an error: it is logged as an alert for a Manager to map later, and never blocks staff or appears in their queues. When the Manager maps it, the line is processed under the new mapping. Its past lines are back-filled, creating their stock movements.
 - R5. Only lines that need a choice filled in, or preparation at a station, appear on a tablet.
 - R6. When a sale is refunded or voided on the till, its open lines are voided automatically, if Good Till sends that event (checked in experiment E1). Otherwise staff void them with a reason.
 - R7. There is no defer, skip or "unknown" option for a line. A genuine mistake is voided with a reason.
@@ -75,6 +75,23 @@ Principle (Jeff, 2026-12-16): **as automatic as possible.** If staff don't need 
 - R10. PINs are the same as on POS Pro. A Manager sets each staff member's PIN (POS Pro PINs are manager-managed). PINs are stored hashed.
 - R11. Roles: **Staff** can do everything except the below. **Shift Lead** (and Manager) signs off open/close checklists. **Manager** edits past data and settings, and re-enters their PIN to confirm each manager action.
 - R12. Every action writes a business event recording who did it (or which device, for R9 taps), in the same transaction as the change.
+
+### 4.4 Prep, kitchen and end of day
+
+- R13. Each station's tablet shows its queue in arrival order: the bar tablet shows the bar station and the details queue; the kitchen tablet shows the kitchen station.
+- R14. A line that can't be served at the counter gets a buzzer (pager) number, entered by whoever fills in its details, in the same 1–2 taps.
+- R15. A held line records a reason (for example, popcorn empty). An unserveable line ends as a substitution or a refund (the refund itself is done on the till).
+- R16. The kitchen tablet chimes (in-app sound) once for each new kitchen order. A repeat chime, while nobody has started the order, can be turned on or off, and its delay is a setting (default: on, 2 minutes).
+- R17. Open lines age visibly: amber at 5 minutes and red at 10 by default, both settings. Time from sale to details, and from sale to served, is recorded per line.
+- R18. In M1 an end-of-day "still open" view lists every open line; the Shift Lead clears it before leaving. There is no sign-off step until checklists move in.
+
+### 4.5 Alerts
+
+- R19. An alert is a live view of "something needs a person" and clears itself when the condition clears, including when someone deals with it on another device. No system or push notifications.
+
+### 4.6 Short outages
+
+- R20. Taps, details and prep actions keep working through a short internet outage: they queue on the tablet and are sent, in order, when the connection returns. Till sales arrive late in that case, because they come from Good Till.
 
 ## 5. Interfaces
 
@@ -102,7 +119,7 @@ Numbered for good (O1, O2, …); numbers are never reused. Strike a question thr
 
 - **O1. How close must tracked stock usage be to the stock take to count as a match?** Postponed by Jeff, 2026-12-16. Blocks: the stock-accuracy check after M2.
 
-- **O3. When an unmapped till product is mapped later, are its past lines back-filled (creating stock movements), or only new sales?** Recommended: back-filled. Blocks: M1.
+- ~~**O3. When an unmapped till product is mapped later, are its past lines back-filled?**~~ Resolved 2026-12-16: yes, back-filled (R4).
 
 <!-- FILL: questions from spec review rounds, e.g.
 - ~~**O1. What happens at midnight?**~~ Resolved YYYY-MM-DD: see §4.3.

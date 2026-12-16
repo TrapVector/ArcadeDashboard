@@ -67,3 +67,10 @@ Format:
 - **Alternatives:** Staff set their own PIN with a one-off code; staff tap every line.
 - **Who:** Jeff
 - **Revisit if:** Good Till's events can't support automatic voids (E1).
+
+## 2026-12-16 — Spec batch 2: prep, kitchen, end of day, outages
+- **Context:** M0 stage 3, batch 2, and O3.
+- **Decision:** Buzzer numbers are entered with the details. The kitchen chimes once per new order; the repeat chime can be turned on or off and its delay is a setting (default on, 2 minutes). Lines age amber at 5 minutes and red at 10 (settings). M1 has a "still open" end-of-day view with no sign-off. Taps, details and prep actions queue on the tablet through short outages from M1. Unmapped products, once mapped, are back-filled (O3).
+- **Alternatives:** Chime once only; sign-off step in M1.
+- **Who:** Jeff (as recommended, plus the repeat-chime toggle)
+- **Revisit if:** Staff find the chime or colours noisy after a few shifts.
