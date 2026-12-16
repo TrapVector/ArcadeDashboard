@@ -46,3 +46,17 @@ Format:
 - **Alternatives:** A fixed launch date (February half term).
 - **Who:** Jeff
 - **Revisit if:** Hosting costs exceed the budget.
+
+## 2026-12-16 — Stage 2: profiles
+- **Context:** M0 stage 2. The app is a React/TypeScript tablet PWA plus a Django + Postgres service.
+- **Decision:** Use the seed's `web-app` profile for the PWA, with Google Cloud hosting instead of its Cloudflare default, and `generic` as the base for the Django service (the seed has no backend profile yet; noted as seed feedback).
+- **Alternatives:** `generic` alone.
+- **Who:** Jeff
+- **Revisit if:** A backend profile is added to the seed.
+
+## 2026-12-16 — M1 success measure; stock accuracy moves after M2
+- **Context:** In M1 only till sales and refills are recorded; party food arrives in M2, so stock takes can't match until then.
+- **Decision:** M1 success is 2 weeks of consistent use of both trackers (Capacity, Quick tracker) and filled-in order details, with no chasing. The stock-take match becomes a measure after M2. The match tolerance is postponed (spec O1).
+- **Alternatives:** Measure only items party food doesn't use; measure only party-free weeks.
+- **Who:** Jeff
+- **Revisit if:** M2 is re-scoped.

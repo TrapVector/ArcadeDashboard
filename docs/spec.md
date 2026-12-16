@@ -37,7 +37,8 @@ M1 goal: deliver value and win staff buy-in.
 | Recorded stock usage matches what leaves the stockroom | Gap between stock-count usage and recorded usage closes from about 40% towards waste and genuine shrinkage only |
 | No missed or late party food (M2) | Prep tasks started on time; no party order served late |
 | Temperature checks on time with an auditable record (M3) | Checks done at each due time; records can't be altered |
-| M1: staff buy-in | For 2 weeks of normal trading: no chasing needed for uptake, and tracked stock levels match the stock takes (see O1) |
+| M1: staff buy-in | For 2 weeks of normal trading, with no chasing: the Capacity and Quick tracker widgets are used consistently, and order details are filled in (see O2) |
+| After M2: stock accuracy | Tracked stock usage matches the stock takes for 2 weeks, once party orders are recorded (tolerance: O1) |
 
 Optimising for: getting it on the bar tablet fast and learning from real shifts, rather than polish. No fixed date; as soon as possible.
 
@@ -72,6 +73,8 @@ Non-goals (see §9): no phone version, no stock counting on the tablet or replac
 ## 10. Open questions
 
 Numbered for good (O1, O2, …); numbers are never reused. Strike a question through when it's resolved, with the date and where the answer went. Unresolved questions say which milestone they block.
+
+- **O1. How close must tracked stock usage be to the stock take to count as a match?** Postponed by Jeff, 2026-12-16. Blocks: the stock-accuracy check after M2.
 
 <!-- FILL: questions from spec review rounds, e.g.
 - ~~**O1. What happens at midnight?**~~ Resolved YYYY-MM-DD: see §4.3.
