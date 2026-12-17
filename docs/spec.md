@@ -12,7 +12,7 @@ The code and docs are public. Business data (sales, staff, bookings, customers, 
 
 An always-on tablet web app (PWA) for the staff at Continue Arcades Hemel. A top-level dashboard shows widgets and an alert queue at a glance; a side rail lists modules that each have their own pages.
 
-At its core is an **order pipeline**: every till sale, party booking or manual order becomes an order whose lines move through filling in details, preparation, cooking and service. Along the way staff record what was actually handed over (which Fanta, which crisps with a meal deal), so every sale can be broken down by recipe into real stock usage. Every action staff take is also written as a business event, which is the audit trail and the data source for ArcadeHub.
+At its core is an **order pipeline**: every till sale or party booking becomes an order whose lines move through filling in details, preparation, cooking and service. Along the way staff record what was actually handed over (which Fanta, which crisps with a meal deal), so every sale can be broken down by recipe into real stock usage. Every action staff take is also written as a business event, which is the audit trail and the data source for ArcadeHub.
 
 Why build rather than buy: the till's items are shared from the franchise and grouped (one "Fanta" for every flavour, a meal deal with no drink or crisp choice) and can't take modifiers, so about 40% more stock leaves than the till records. Party food (Beyonk add-ons, Groupon, Day Out With The Kids) never reaches the till and is co-ordinated by memory. Bar and kitchen co-ordinate by shouting. Refills aren't recorded anywhere. Temperature checks and closing checklists are on paper or a Google Form. SumUp's own KDS runs off the same ambiguous till items and can't see bookings.
 
@@ -54,8 +54,8 @@ Principle (Jeff, 2026-12-16): **as automatic as possible.** If staff don't need 
 
 ### 4.1 Terms
 
-- **Order:** one sale, booking or manual order, with one or more **lines**. Sources: till (Good Till), booking (M2), manual.
-- **Line:** one item on an order. Its state moves `needs details → ready to prep → served` (bar) or `→ cooking → ready → served` (kitchen), or ends `held` or `voided`. The order's status is worked out from its lines.
+- **Order:** one till sale or (M2) booking, with one or more **lines**. Sources: till (Good Till); booking from M2. A future in-house till would be another source.
+- **Line:** one item on an order. Its state moves `needs details → ready to prep → served` (bar) or `→ cooking → ready → served` (kitchen), plus `held` (temporary), or ends `substituted` or `voided` (from the till only). The order's status is worked out from its lines.
 - **Menu item:** what a till product or booking add-on maps to: fixed components, **choice slots** ("1 soft drink from group"), a station (or none), prep lead time, holding limits.
 - **Station:** where a line is prepared: bar or kitchen. Items with no station need no preparation.
 - **Mapping:** the link from a till product to a menu item. Every till product must have one; products that aren't food or drink (such as game credit) map to "not tracked".
