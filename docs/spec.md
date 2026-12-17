@@ -79,7 +79,7 @@ Principle (Jeff, 2026-12-16): **as automatic as possible.** If staff don't need 
 - R9. Capacity +/- and Quick tracker refill taps work from the locked dashboard with no PIN, and are recorded against the device. A mis-tap is undone from the widget within 10 seconds, or by the opposite tap, also with no PIN.
 - R10. PINs are the same as on POS Pro. A Manager sets each staff member's PIN (POS Pro PINs are manager-managed). PINs are stored hashed.
 - R11. Roles: **Staff** can do everything except the below. **Shift Lead** (and Manager) signs off open/close checklists. **Manager** edits past data and settings, and re-enters their PIN to confirm each manager action.
-- R12. Every action writes a business event recording who did it (or which device, for R9 taps), in the same transaction as the change.
+- R12. Every action writes a business event (`docs/business-events-format.md`) recording who did it (or which device, for R9 taps), in the same transaction as the change.
 
 ### 4.4 Prep, kitchen and end of day
 
@@ -116,14 +116,14 @@ Principle (Jeff, 2026-12-16): **as automatic as possible.** If staff don't need 
 ### 4.9 Menu, recipes and stock items
 
 - R28. The stock sheet ("Continue Hemel – Stock System") stays the master for stock items, counts and ordering. Stock items use the stock sheet's IDs.
-- R29. Menu items, recipes, choice groups, stock items and till mappings are loaded from files in one documented import format (contract: `docs/menu-import-format.md`, stage 4), which Jeff exports and imports himself. Imports are repeatable: re-running the same file changes nothing, and a changed file updates what changed. Real menu data never goes in the repo.
+- R29. Menu items, recipes, choice groups, stock items and till mappings are loaded from files in one documented import format (contract: `docs/menu-import-format.md`), which Jeff exports and imports himself. Imports are repeatable: re-running the same file changes nothing, and a changed file updates what changed. Real menu data never goes in the repo.
 - R30. A Manager can also edit menu items and settings in the admin site.
 
 ### 4.10 Calendar
 
 The calendar is first-class, like orders (Jeff, 2026-12-17): days are things the app knows about, and other modules hang off them.
 
-- R31. Each date has a day profile: term-time weekday, or weekend / school-holiday weekday, as ArcadeHub defines it, from Hertfordshire school periods and bank holidays. To start, these load from a calendar CSV in a documented format (contract, stage 4) that Claude generates from ArcadeHub; a sync from ArcadeHub comes later. A missing date has an "unknown" profile, and nothing else breaks.
+- R31. Each date has a day profile: term-time weekday, or weekend / school-holiday weekday, as ArcadeHub defines it, from Hertfordshire school periods and bank holidays. To start, these load from a calendar CSV in the format in `docs/calendar-import-format.md`, which Claude generates from ArcadeHub; a sync from ArcadeHub comes later. A missing date has an "unknown" profile, and nothing else breaks.
 - R32. A calendar module has day and week views. Each day shows its profile, bank holiday name if any, and staff notes.
 - R33. Any signed-in staff member can add a note to any day. A note holds text and, optionally, a time. No categories or reminders.
 - R34. Notes aren't owned once posted: anyone signed in can edit any note. An edit creates a new version; only the latest is displayed, and anyone can view a note's history.
