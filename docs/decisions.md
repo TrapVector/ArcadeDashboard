@@ -116,3 +116,10 @@ Format:
 - **Alternatives:** Tablet voids with reasons; a manual "new order" button.
 - **Who:** Jeff
 - **Revisit if:** Good Till's API can't list recent sales and refunds (E1).
+
+## 2026-12-17 — Stage 4: import formats and data ownership
+- **Context:** M0 stage 4, contracts.
+- **Decision:** The menu import starts from a POS Pro product export (CSV), which the stock system ("Continue Hemel – Stock System") enriches with recipes and stock IDs; the stock system's output is what this app imports, in a documented format. The calendar import uses ArcadeHub's calendar view columns. Real menu data and exports stay with Jeff; the repo holds only synthetic examples of each format.
+- **Alternatives:** A separate menu sheet just for this app.
+- **Who:** Jeff
+- **Revisit if:** The stock system is unified with this app.
