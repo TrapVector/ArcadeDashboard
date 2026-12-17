@@ -63,7 +63,7 @@ Principle (Jeff, 2026-12-16): **as automatic as possible.** If staff don't need 
 ### 4.2 Till orders
 
 - R1. A Good Till sale creates one order, with one line per item sold, recorded against the till and the staff member who rang it.
-- R2a. A line whose menu item has components at more than one station (a Max Ammo: hot dog in the kitchen, drink and crisps at the bar) splits into one part per station. Each part moves through its own states; the line is served when every part is.
+- R2a. A line whose menu item has components at more than one station (a meal deal: hot dog in the kitchen, drink and crisps at the bar) splits into one part per station. Each part moves through its own states; the line is served when every part is.
 - R2. A line whose menu item has no station and no choice slots is marked served automatically when the sale arrives, and never appears on a tablet.
 - R3. A line mapped to "not tracked" is recorded on the order and closed automatically; it creates no stock movement.
 - R4. A line whose till product has no mapping is an error: it is logged as an alert for a Manager to map later, and never blocks staff or appears in their queues. When the Manager maps it, the line is processed under the new mapping. Its past lines are back-filled, creating their stock movements.
@@ -115,7 +115,7 @@ Principle (Jeff, 2026-12-16): **as automatic as possible.** If staff don't need 
 
 ### 4.9 Menu, recipes and stock items
 
-- R28. The stock sheet ("Continue Hemel – Stock System") stays the master for stock items, counts and ordering. Stock items use the stock sheet's IDs.
+- R28. The stock sheet (the stock system spreadsheet) stays the master for stock items, counts and ordering. Stock items use the stock sheet's IDs.
 - R29. Menu items, recipes, choice groups, stock items and till mappings are loaded from files in one documented import format (contract: `docs/menu-import-format.md`), which Jeff exports and imports himself. Imports are repeatable: re-running the same file changes nothing, and a changed file updates what changed. Real menu data never goes in the repo.
 - R30. A Manager can also edit menu items and settings in the admin site.
 
@@ -145,7 +145,7 @@ Landscape only, on an 11-inch tablet (Samsung Galaxy Tab A9+), touch only. Two t
 - **Calendar:** day and week views, notes, archive filter, note history (R32–R35).
 - **Admin site** (Django admin, Manager only, on any browser): staff and PINs, devices, menu items, choice groups, stock items, till mappings, settings, unmapped-product alerts, imports.
 
-Wording: Claude proposes on-screen text using staff terms (for example "Max Ammo", "Fab Frank"); Jeff approves visible wording in each task's PR.
+Wording: Claude proposes on-screen text using the staff's own names for products, which live in the menu data, not the code; Jeff approves visible wording in each task's PR.
 
 ## 6. Data and state
 

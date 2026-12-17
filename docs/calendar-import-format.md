@@ -1,6 +1,6 @@
 # Calendar import format
 
-**Version:** DRAFT
+**Version:** v1 (agreed 2026-12-17)
 **Owner:** Jeff. Changes need Jeff's approval and a version bump; Claude doesn't edit this doc without it.
 
 ## Purpose
@@ -45,4 +45,4 @@ As for the menu import format.
 
 ## Changelog
 
-DRAFT — 2026-12-17 — first draft.
+v1 — 2026-12-17 — first agreed version.

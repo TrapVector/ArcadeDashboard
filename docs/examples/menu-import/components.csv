@@ -1,3 +1,3 @@
 menu_item_id,stock_id,quantity,station,lead_time_min,holding_limit_min
-max-ammo,S-HOTDOG,1,kitchen,50,120
-max-ammo,S-BUN,1,kitchen,0,
+meal-deal,S-HOTDOG,1,kitchen,50,120
+meal-deal,S-BUN,1,kitchen,0,

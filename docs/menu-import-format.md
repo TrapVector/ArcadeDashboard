@@ -1,13 +1,13 @@
 # Menu import format
 
-**Version:** DRAFT
+**Version:** v1 (agreed 2026-12-17)
 **Owner:** Jeff. Changes need Jeff's approval and a version bump; Claude doesn't edit this doc without it.
 
 ## Purpose
 
 Loads what the app needs to break till sales down into stock: till products, stock items, menu items and their recipes, choice groups, and the mapping from each till product to a menu item (spec R28–R30, R2, R4).
 
-Produced by Jeff: the POS Pro product export, plus tabs in the stock system ("Continue Hemel – Stock System") that add stock IDs and recipes. Consumed by the admin site's import page, which a Manager runs.
+Produced by Jeff: the POS Pro product export, plus tabs in the stock system spreadsheet that add stock IDs and recipes. Consumed by the admin site's import page, which a Manager runs.
 
 ## Where it lives
 
@@ -53,8 +53,8 @@ A partial upload is allowed (for example a new `products.csv` only); files not u
 
 | Field | Type | Required | Meaning |
 | :- | :- | :- | :- |
-| `menu_item_id` | text | yes | Chosen by Jeff, stable ("max-ammo") |
-| `name` | text | yes | Staff name ("Max Ammo") |
+| `menu_item_id` | text | yes | Chosen by Jeff, stable ("meal-deal") |
+| `name` | text | yes | Staff name ("Meal Deal") |
 | `active` | `0`/`1` | yes | |
 
 **`components.csv`** (one row per stock item per station)
@@ -99,4 +99,4 @@ The format version is this document's version. A change that adds an optional co
 
 ## Changelog
 
-DRAFT — 2026-12-17 — first draft.
+v1 — 2026-12-17 — first agreed version.

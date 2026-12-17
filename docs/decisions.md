@@ -123,3 +123,10 @@ Format:
 - **Alternatives:** A separate menu sheet just for this app.
 - **Who:** Jeff
 - **Revisit if:** The stock system is unified with this app.
+
+## 2026-12-17 — Stage 4: formats agreed; product names kept generic
+- **Context:** Jeff's review of the stage 4 drafts.
+- **Decision:** Menu and calendar import formats are v1. Recipes are authored as 7 tabs in the stock system; till products match on POS Pro's `product_id` (to confirm in E1 that Good Till sale lines carry it). Business events stay DRAFT until frozen before M3. Docs, examples and code use generic product names ("meal deal"), never the venue's own product names, which live only in the menu data.
+- **Alternatives:** Not applicable.
+- **Who:** Jeff
+- **Revisit if:** E1 shows sale lines use a different product key.
