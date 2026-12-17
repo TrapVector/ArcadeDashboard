@@ -88,3 +88,10 @@ Format:
 - **Alternatives:** Two fixed flavour buttons; same-weekday-last-week comparison.
 - **Who:** Jeff
 - **Revisit if:** More slushie bowls or new refillable products arrive.
+
+## 2026-12-17 — Calendar is first-class; day profiles from an ArcadeHub CSV
+- **Context:** Spec O4 (where school periods come from), and Jeff's request for staff notes on future days.
+- **Decision:** Day profiles load from a calendar CSV that Claude generates from ArcadeHub, to start; a sync from ArcadeHub later, without a strict dependency. The calendar becomes a first-class concept like orders, with a calendar module (day and week views, staff notes); later milestones hang bookings, prep tasks and checks off it.
+- **Alternatives:** A live read from ArcadeHub (strict dependency); manual entry of term dates.
+- **Who:** Jeff
+- **Revisit if:** Term dates change often enough that the CSV goes stale.
