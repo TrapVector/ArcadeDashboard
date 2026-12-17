@@ -68,8 +68,10 @@ Principle (Jeff, 2026-12-16): **as automatic as possible.** If staff don't need 
 - R3. A line mapped to "not tracked" is recorded on the order and closed automatically; it creates no stock movement.
 - R4. A line whose till product has no mapping is an error: it is logged as an alert for a Manager to map later, and never blocks staff or appears in their queues. When the Manager maps it, the line is processed under the new mapping. Its past lines are back-filled, creating their stock movements.
 - R5. Only lines that need a choice filled in, or preparation at a station, appear on a tablet.
-- R6. When a sale is refunded or voided on the till, its open lines are voided automatically, if Good Till sends that event (checked in experiment E1). A partial refund voids the lines for the refunded products; if it's unclear which line, an alert asks staff to pick. Without the event, staff void them with a reason.
-- R7. There is no defer, skip or "unknown" option for a line. A genuine mistake is voided with a reason.
+- R6. Voids come only from the till, so the till stays the one source of truth: there is no void button on the tablet. When a sale is refunded or voided on the till, its lines are voided automatically, from Good Till's event if it sends one (experiment E1), otherwise from the reconciliation poll (R6a). A partial refund voids the lines for the refunded products; if it's unclear which line, an alert asks staff to pick.
+- R6a. The server polls Good Till every few minutes (interval a setting) for sales and refunds it hasn't received, and processes any it finds as if their webhooks had arrived. Processing is idempotent on sale ID.
+- R6b. In M1 only the till creates orders; there are no manual orders (staff food is rung on the till with a discount). Bookings become a second order source in M2.
+- R7. There is no defer, skip or "unknown" option for a line. A genuine mistake is refunded or voided on the till (R6).
 
 ### 4.3 Sign-in and roles
 
@@ -83,10 +85,11 @@ Principle (Jeff, 2026-12-16): **as automatic as possible.** If staff don't need 
 
 - R13. Each station's tablet shows its queue in arrival order: the bar tablet shows the bar station and the details queue; the kitchen tablet shows the kitchen station.
 - R14. A line that can't be served at the counter gets a buzzer (pager) number, entered by whoever fills in its details, in the same 1–2 taps.
-- R15. A held line records a reason (for example, popcorn empty). An unserveable line ends as a substitution or a refund (the refund itself is done on the till).
+- R15. Hold is temporary and needs no reason. An unserveable line ends as a substitution or a refund on the till. For a substitution, staff pick the menu item actually handed over: the original line is marked substituted and a new line is added, so stock is recorded for what left.
+- R15a. Staff can change a filled-in choice (for example the wrong Fanta tapped) until the day is closed out; after that only a Manager can. Each change is an event.
 - R16. The kitchen tablet chimes (in-app sound) once for each new kitchen order. A repeat chime, while nobody has started the order, can be turned on or off, and its delay is a setting (default: on, 2 minutes).
 - R17. Open lines age visibly: amber at 5 minutes and red at 10 by default, both settings. Time from sale to details, and from sale to served, is recorded per line.
-- R18. In M1 an end-of-day "still open" view lists every open line. The Shift Lead closes out the day (which also resets Capacity, R24), and closing needs a Shift Lead or Manager PIN and is blocked until every line is served or voided with a reason (held lines block it too). There is no checklist sign-off until checklists move in.
+- R18. In M1 an end-of-day "still open" view lists every open line. The Shift Lead closes out the day (which also resets Capacity, R24), and closing needs a Shift Lead or Manager PIN and is blocked until every line is served, substituted or voided from the till (held lines block it too). There is no checklist sign-off until checklists move in.
 
 ### 4.5 Alerts
 
@@ -137,7 +140,7 @@ Landscape only, on an 11-inch tablet (Samsung Galaxy Tab A9+), touch only. Two t
 - **Side rail:** lists modules: Dashboard, Orders (details queue), Prep (station queue), Calendar, and Manager pages for Managers.
 - **Dashboard widgets (M1):** Capacity (R21–R25), Quick tracker (R26), open orders summary with ageing colours (R17), Today's notes (R36), alerts (R19).
 - **Details queue** (bar tablet): order cards in arrival order, showing till, staff member, time, items and total. Tapping a line with a choice slot shows the group's options as big buttons; one tap per choice, plus buzzer number where needed (R14).
-- **Station queue** (bar and kitchen): lines to prepare, with actions start cooking, ready, served, hold (with reason), void (with reason).
+- **Station queue** (bar and kitchen): lines to prepare, with actions start cooking, ready, served, hold, substitute.
 - **End of day:** the still-open list and the close-out button (R18, R24).
 - **Calendar:** day and week views, notes, archive filter, note history (R32–R35).
 - **Admin site** (Django admin, Manager only, on any browser): staff and PINs, devices, menu items, choice groups, stock items, till mappings, settings, unmapped-product alerts, imports.
@@ -155,7 +158,7 @@ Wording: Claude proposes on-screen text using staff terms (for example "Max Ammo
 ## 7. Errors and edge cases
 
 - Internet outage: R20. The tablet shows a clear "offline, N actions waiting" marker.
-- Missed or late webhook: a manual "new order" button creates an order by hand; a Good Till sale arriving later for the same sale ID is matched, not duplicated. Webhooks are idempotent on sale ID.
+- Missed or late webhook: the reconciliation poll picks the sale up (R6a). Webhooks and polls are idempotent on sale ID.
 - Unmapped till product: R4.
 - Two tablets acting on the same line: the first action wins; the second sees the line's new state and is told it was already done.
 - Days run on venue local time (Europe/London), including across clock changes; a "day" is the trading day closed out by the Shift Lead.
@@ -197,10 +200,10 @@ Numbered for good (O1, O2, …); numbers are never reused. Strike a question thr
 - ~~**O9. Tablet set-up.**~~ Resolved 2026-12-17: R10b.
 - ~~**O10. Undo window and who closes the day.**~~ Resolved 2026-12-17: R9, R18.
 
-- **O11. Hold and void reasons.** Recommended: a short list a Manager can edit (for example "out of stock", "wrong item rung"), plus "Other" with free text. Blocks: M1.
-- **O12. Fixing a wrong detail.** Recommended: staff can change a filled-in choice (wrong Fanta tapped) until the day is closed out; after that only a Manager can. Each change is an event. Blocks: M1.
-- **O13. Manual orders.** Recommended: built by picking menu items from a list, then they flow like till orders; used for missed webhooks and staff food. Blocks: M1.
-- **O14. Substitutions.** Recommended: staff pick the substitute menu item; the original line is marked substituted and a new line is added, so stock is recorded for what was actually handed over. Blocks: M1.
+- ~~**O11. Hold and void reasons.**~~ Resolved 2026-12-17: hold needs no reason; voids only from the till (R6, R15).
+- ~~**O12. Fixing a wrong detail.**~~ Resolved 2026-12-17: R15a.
+- ~~**O13. Manual orders.**~~ Resolved 2026-12-17: no manual orders; a reconciliation poll instead (R6a, R6b).
+- ~~**O14. Substitutions.**~~ Resolved 2026-12-17: R15.
 
 <!-- FILL: questions from spec review rounds, e.g.
 - ~~**O1. What happens at midnight?**~~ Resolved YYYY-MM-DD: see §4.3.

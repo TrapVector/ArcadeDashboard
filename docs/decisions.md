@@ -109,3 +109,10 @@ Format:
 - **Alternatives:** As listed in the spec questions.
 - **Who:** Jeff (all as Claude recommended)
 - **Revisit if:** Not applicable.
+
+## 2026-12-17 — Spec review, round 2: the till is the only source of orders and voids
+- **Context:** M0 stage 3, spec review round 2 (O11–O14).
+- **Decision:** Hold is temporary and needs no reason. Voids come only from the till, never the tablet, to keep one source of truth. Only the till creates orders in M1 (staff food is discounted on the till); instead of a manual order button, the server polls Good Till for sales and refunds it hasn't received. Staff can correct a choice until close-out, then only a Manager. Substitutions mark the original line and add a new one.
+- **Alternatives:** Tablet voids with reasons; a manual "new order" button.
+- **Who:** Jeff
+- **Revisit if:** Good Till's API can't list recent sales and refunds (E1).
