@@ -102,3 +102,10 @@ Format:
 - **Alternatives:** Author or Manager only can edit.
 - **Who:** Jeff
 - **Revisit if:** Notes get edited carelessly.
+
+## 2026-12-17 — Spec review, round 1
+- **Context:** M0 stage 3, spec review round 1 (O6–O10).
+- **Decision:** Lines split into per-station parts (R2a). Partial refunds void matching lines, alerting if ambiguous (R6). Managers use a username and password for the admin site (R10a). Tablets are registered once by a Manager with a revocable device credential (R10b). 10-second undo on taps; closing the day needs a Shift Lead or Manager PIN and held lines block it (R9, R18).
+- **Alternatives:** As listed in the spec questions.
+- **Who:** Jeff (all as Claude recommended)
+- **Revisit if:** Not applicable.

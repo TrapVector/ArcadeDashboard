@@ -5,6 +5,8 @@ ArcadeDashboard (working title). Owner: Jeff. Status: draft in milestone 0; open
 ## 0. Confidentiality
 
 The code and docs are public. Business data (sales, staff, bookings, customers, takings) is confidential and never goes in the repo: not in code, fixtures, docs, issues or pull requests. Fixtures are synthetic. Staff PINs are stored hashed.
+- R10a. Managers sign in to the admin site with a separate username and password, not the PIN.
+- R10b. A Manager registers each tablet once, as "bar" or "kitchen". The tablet keeps a long-lived device credential that a Manager can revoke.
 
 ## 1. Overview
 
@@ -61,17 +63,18 @@ Principle (Jeff, 2026-12-16): **as automatic as possible.** If staff don't need 
 ### 4.2 Till orders
 
 - R1. A Good Till sale creates one order, with one line per item sold, recorded against the till and the staff member who rang it.
+- R2a. A line whose menu item has components at more than one station (a Max Ammo: hot dog in the kitchen, drink and crisps at the bar) splits into one part per station. Each part moves through its own states; the line is served when every part is.
 - R2. A line whose menu item has no station and no choice slots is marked served automatically when the sale arrives, and never appears on a tablet.
 - R3. A line mapped to "not tracked" is recorded on the order and closed automatically; it creates no stock movement.
 - R4. A line whose till product has no mapping is an error: it is logged as an alert for a Manager to map later, and never blocks staff or appears in their queues. When the Manager maps it, the line is processed under the new mapping. Its past lines are back-filled, creating their stock movements.
 - R5. Only lines that need a choice filled in, or preparation at a station, appear on a tablet.
-- R6. When a sale is refunded or voided on the till, its open lines are voided automatically, if Good Till sends that event (checked in experiment E1). Otherwise staff void them with a reason.
+- R6. When a sale is refunded or voided on the till, its open lines are voided automatically, if Good Till sends that event (checked in experiment E1). A partial refund voids the lines for the refunded products; if it's unclear which line, an alert asks staff to pick. Without the event, staff void them with a reason.
 - R7. There is no defer, skip or "unknown" option for a line. A genuine mistake is voided with a reason.
 
 ### 4.3 Sign-in and roles
 
 - R8. The tablet is locked by default and shows the dashboard read-only. Any action other than R9's prompts for a PIN. It locks again after 2 minutes idle.
-- R9. Capacity +/- and Quick tracker refill taps work from the locked dashboard with no PIN, and are recorded against the device. A mis-tap is undone from the widget within a few seconds, or by the opposite tap, also with no PIN.
+- R9. Capacity +/- and Quick tracker refill taps work from the locked dashboard with no PIN, and are recorded against the device. A mis-tap is undone from the widget within 10 seconds, or by the opposite tap, also with no PIN.
 - R10. PINs are the same as on POS Pro. A Manager sets each staff member's PIN (POS Pro PINs are manager-managed). PINs are stored hashed.
 - R11. Roles: **Staff** can do everything except the below. **Shift Lead** (and Manager) signs off open/close checklists. **Manager** edits past data and settings, and re-enters their PIN to confirm each manager action.
 - R12. Every action writes a business event recording who did it (or which device, for R9 taps), in the same transaction as the change.
@@ -83,7 +86,7 @@ Principle (Jeff, 2026-12-16): **as automatic as possible.** If staff don't need 
 - R15. A held line records a reason (for example, popcorn empty). An unserveable line ends as a substitution or a refund (the refund itself is done on the till).
 - R16. The kitchen tablet chimes (in-app sound) once for each new kitchen order. A repeat chime, while nobody has started the order, can be turned on or off, and its delay is a setting (default: on, 2 minutes).
 - R17. Open lines age visibly: amber at 5 minutes and red at 10 by default, both settings. Time from sale to details, and from sale to served, is recorded per line.
-- R18. In M1 an end-of-day "still open" view lists every open line. The Shift Lead closes out the day (which also resets Capacity, R24), and closing is blocked until every line is served or voided with a reason. There is no checklist sign-off until checklists move in.
+- R18. In M1 an end-of-day "still open" view lists every open line. The Shift Lead closes out the day (which also resets Capacity, R24), and closing needs a Shift Lead or Manager PIN and is blocked until every line is served or voided with a reason (held lines block it too). There is no checklist sign-off until checklists move in.
 
 ### 4.5 Alerts
 
@@ -188,11 +191,16 @@ Numbered for good (O1, O2, …); numbers are never reused. Strike a question thr
 - ~~**O4. Where does the dashboard get school periods for the day profile (R25)?**~~ Resolved 2026-12-17: a calendar CSV import, generated by Claude from ArcadeHub, to start; a sync from ArcadeHub later, with no hard dependency (R31).
 - ~~**O5. Calendar notes: M1 scope, who can edit, and how notes are removed.**~~ Resolved 2026-12-17: R33 to R36.
 
-- **O6. Meal deals span stations.** A Max Ammo has a hot dog (kitchen) plus drink and crisps (bar). Recommended: a line splits into parts by station; each part moves through its own states, and the line is served when every part is. Blocks: M1.
-- **O7. Partial refunds.** Recommended: void the lines for the refunded products; if it's ambiguous which line, raise an alert for staff to pick. Blocks: M1.
-- **O8. Manager sign-in to the admin site.** Recommended: a separate username and password (not the PIN), with Google sign-in as an alternative later. Blocks: M1.
-- **O9. Tablet set-up.** Recommended: a Manager signs in on the tablet once and registers it as "bar" or "kitchen"; it keeps a long-lived device credential that a Manager can revoke. Blocks: M1.
-- **O10. Undo window and who closes the day.** Recommended: Capacity and refill taps can be undone for 10 seconds; closing out the day needs a Shift Lead or Manager PIN; held lines also block closing. Blocks: M1.
+- ~~**O6. Meal deals span stations.**~~ Resolved 2026-12-17: R2a.
+- ~~**O7. Partial refunds.**~~ Resolved 2026-12-17: R6.
+- ~~**O8. Manager sign-in to the admin site.**~~ Resolved 2026-12-17: R10a.
+- ~~**O9. Tablet set-up.**~~ Resolved 2026-12-17: R10b.
+- ~~**O10. Undo window and who closes the day.**~~ Resolved 2026-12-17: R9, R18.
+
+- **O11. Hold and void reasons.** Recommended: a short list a Manager can edit (for example "out of stock", "wrong item rung"), plus "Other" with free text. Blocks: M1.
+- **O12. Fixing a wrong detail.** Recommended: staff can change a filled-in choice (wrong Fanta tapped) until the day is closed out; after that only a Manager can. Each change is an event. Blocks: M1.
+- **O13. Manual orders.** Recommended: built by picking menu items from a list, then they flow like till orders; used for missed webhooks and staff food. Blocks: M1.
+- **O14. Substitutions.** Recommended: staff pick the substitute menu item; the original line is marked substituted and a new line is added, so stock is recorded for what was actually handed over. Blocks: M1.
 
 <!-- FILL: questions from spec review rounds, e.g.
 - ~~**O1. What happens at midnight?**~~ Resolved YYYY-MM-DD: see §4.3.
