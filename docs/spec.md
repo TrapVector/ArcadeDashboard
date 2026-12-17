@@ -119,12 +119,27 @@ The calendar is first-class, like orders (Jeff, 2026-12-17): days are things the
 
 - R31. Each date has a day profile: term-time weekday, or weekend / school-holiday weekday, as ArcadeHub defines it, from Hertfordshire school periods and bank holidays. To start, these load from a calendar CSV in a documented format (contract, stage 4) that Claude generates from ArcadeHub; a sync from ArcadeHub comes later. A missing date has an "unknown" profile, and nothing else breaks.
 - R32. A calendar module has day and week views. Each day shows its profile, bank holiday name if any, and staff notes.
-- R33. Staff leave notes on future (or past) days for each other. Editing and removal rules: O5.
-- R34. Later milestones add to the same calendar: bookings and prep tasks (M2), checks due (M3).
+- R33. Any signed-in staff member can add a note to any day. A note holds text and, optionally, a time. No categories or reminders.
+- R34. Notes aren't owned once posted: anyone signed in can edit any note. An edit creates a new version; only the latest is displayed, and anyone can view a note's history.
+- R35. A note that's no longer needed is archived: hidden from the default views, shown with a filter, and never deleted.
+- R36. The dashboard has a "Today" widget showing today's notes. The calendar marks days with notes coming up.
+- R37. Later milestones add to the same calendar: bookings and prep tasks (M2), checks due (M3).
 
 ## 5. Interfaces
 
-<!-- FILL: screens (for a UI), commands and flags (for a CLI), endpoints (for an API), or public functions (for a library). For each: what's on it, what it does, and how you get to it. Reference mockups or the design system if there are any. -->
+Landscape only, on an 11-inch tablet (Samsung Galaxy Tab A9+), touch only. Two tablets: bar and kitchen, each set in the admin site to a device role.
+
+- **Locked dashboard** (home on both tablets): widgets and the alert queue, read-only except Capacity and Quick tracker taps (R9). Any other tap asks for a PIN.
+- **PIN pad:** full-screen number pad; unlocks for the signed-in staff member until 2 minutes idle (R8).
+- **Side rail:** lists modules: Dashboard, Orders (details queue), Prep (station queue), Calendar, and Manager pages for Managers.
+- **Dashboard widgets (M1):** Capacity (R21–R25), Quick tracker (R26), open orders summary with ageing colours (R17), Today's notes (R36), alerts (R19).
+- **Details queue** (bar tablet): order cards in arrival order, showing till, staff member, time, items and total. Tapping a line with a choice slot shows the group's options as big buttons; one tap per choice, plus buzzer number where needed (R14).
+- **Station queue** (bar and kitchen): lines to prepare, with actions start cooking, ready, served, hold (with reason), void (with reason).
+- **End of day:** the still-open list and the close-out button (R18, R24).
+- **Calendar:** day and week views, notes, archive filter, note history (R32–R35).
+- **Admin site** (Django admin, Manager only, on any browser): staff and PINs, devices, menu items, choice groups, stock items, till mappings, settings, unmapped-product alerts, imports.
+
+Wording: Claude proposes on-screen text using staff terms (for example "Max Ammo", "Fab Frank"); Jeff approves visible wording in each task's PR.
 
 ## 6. Data and state
 
@@ -136,15 +151,31 @@ The calendar is first-class, like orders (Jeff, 2026-12-17): days are things the
 
 ## 7. Errors and edge cases
 
-<!-- FILL: bad input, no network, empty states, time zones and midnight, first run, very large or very small inputs. -->
+- Internet outage: R20. The tablet shows a clear "offline, N actions waiting" marker.
+- Missed or late webhook: a manual "new order" button creates an order by hand; a Good Till sale arriving later for the same sale ID is matched, not duplicated. Webhooks are idempotent on sale ID.
+- Unmapped till product: R4.
+- Two tablets acting on the same line: the first action wins; the second sees the line's new state and is told it was already done.
+- Days run on venue local time (Europe/London), including across clock changes; a "day" is the trading day closed out by the Shift Lead.
+- Empty states: an empty queue says so plainly ("All clear").
 
 ## 8. Non-functional requirements
 
-<!-- FILL: accessibility, performance, size, offline, security, privacy, supported platforms and versions. Defaults for anything with a UI: every interactive element keyboard-reachable, colour never the only signal, respects reduced motion. -->
+- Fast: a Capacity or refill tap shows on screen immediately (optimistic), and on the other tablet within 2 seconds.
+- Always on while the venue is open; the tablet survives a reload or restart and comes back to the locked dashboard.
+- Accessibility: large touch targets (at least 48px, bigger for Capacity), colour never the only signal (ageing and warnings also use icons or text), respects reduced motion.
+- Security: PINs hashed; manager actions re-confirmed by PIN; the tablets' device identity is a credential set up by a Manager; webhook requests are verified.
+- Privacy: no customer data in M1; staff data limited to display name, role and hashed PIN.
+- Cost: hosting within £20–30 a month.
 
 ## 9. Out of scope
 
-<!-- FILL: what's deliberately not in the current milestone, and where it's planned (link roadmap milestones). -->
+- No phone version (parked: later).
+- No stock counting on the tablet; the stock sheet stays master.
+- No system or push notifications.
+- No payments or refunds; the till does that.
+- No buzzer hardware integration.
+- Not shared with other franchise sites.
+- Booking orders, prep planner, capacity look-ahead: M2. Bain-marie batches, temperature checks, events API for ArcadeHub: M3. Open/close checklists, door sensor, Wi-Fi probes: later.
 
 ## 10. Open questions
 
@@ -155,7 +186,7 @@ Numbered for good (O1, O2, …); numbers are never reused. Strike a question thr
 - ~~**O3. When an unmapped till product is mapped later, are its past lines back-filled?**~~ Resolved 2026-12-16: yes, back-filled (R4).
 
 - ~~**O4. Where does the dashboard get school periods for the day profile (R25)?**~~ Resolved 2026-12-17: a calendar CSV import, generated by Claude from ArcadeHub, to start; a sync from ArcadeHub later, with no hard dependency (R31).
-- **O5. Calendar notes: M1 scope, who can edit, and how notes are removed without deleting audit data.** Recommended: in M1; any signed-in staff member adds a note; the author or a Manager edits or archives it (archived notes stay in history). Blocks: M1.
+- ~~**O5. Calendar notes: M1 scope, who can edit, and how notes are removed.**~~ Resolved 2026-12-17: R33 to R36.
 
 <!-- FILL: questions from spec review rounds, e.g.
 - ~~**O1. What happens at midnight?**~~ Resolved YYYY-MM-DD: see §4.3.

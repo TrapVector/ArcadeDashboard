@@ -95,3 +95,10 @@ Format:
 - **Alternatives:** A live read from ArcadeHub (strict dependency); manual entry of term dates.
 - **Who:** Jeff
 - **Revisit if:** Term dates change often enough that the CSV goes stale.
+
+## 2026-12-17 — Calendar notes (O5)
+- **Context:** Spec O5.
+- **Decision:** Calendar is in M1. Notes aren't owned: anyone signed in can edit, each edit is a new version, only the latest shows, anyone can view history. Notes are archived, hidden by default, shown with a filter. A "Today" widget shows today's notes. Notes are text plus optional time.
+- **Alternatives:** Author or Manager only can edit.
+- **Who:** Jeff
+- **Revisit if:** Notes get edited carelessly.
