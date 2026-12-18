@@ -165,3 +165,10 @@ Format:
 - **Alternatives:** Giving cloud sessions a Google Cloud key to run gcloud directly (rejected: a powerful long-lived credential in the environment); Jeff clicking through the console.
 - **Who:** Jeff; Claude for the Cloud Shell approach
 - **Revisit if:** The bootstrap needs re-running often.
+
+## 2026-12-18 — Stage 8: roadmap
+- **Context:** M0 stage 8.
+- **Decision:** M1 is the brief's scope plus the calendar; it ends with a go/no-go on whether staff fill in every detail without chasing. M2 bookings and prep (E2, E3 first), then the stock-accuracy check; M3 food safety and the ArcadeHub feed. E1 runs early in M1, before the till tasks.
+- **Alternatives:** Food safety before bookings.
+- **Who:** Jeff (all as Claude recommended)
+- **Revisit if:** The M1 go/no-go fails.
