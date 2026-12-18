@@ -144,3 +144,17 @@ Format:
 - **Alternatives:** SSE (cost); Django REST Framework (more mature, untyped, wordier); Cloud SQL (similar price, new to Jeff); Python 3.13.
 - **Who:** Jeff (all as Claude recommended)
 - **Revisit if:** Polling latency feels slow on the tablets, or Neon or Cloud Run prices change.
+
+## 2026-12-18 — Stage 6: workflow and rules
+- **Context:** M0 stage 6.
+- **Decision:** Every PR gets a preview (tagged Cloud Run revision plus a Neon branch with synthetic data, unlisted, PIN-locked). Screenshots at the tablet's landscape size. Jeff reviews the preview, screenshots and PR description, and reads the diff for the service layer, migrations, events and formats. Ask first, beyond the defaults: stock maths, anything that raises the monthly bill, any non-read call to an external service. Never: write to Good Till, Beyonk or any live system; real business data, staff names or venue product names in the repo; delete audit data. **Every input stream from an external service, above all anything with financial data, is read-only, without exception (Jeff stressed this).** Strongest model for the state machine, service layer and events, offline queue, and contract changes. Up to two sessions at once.
+- **Alternatives:** No previews (screenshots only).
+- **Who:** Jeff
+- **Revisit if:** Preview cost or set-up proves heavy.
+
+## 2026-12-18 — Project CLAUDE.md drafted beside the seed's
+- **Context:** The playbook drafts the project `CLAUDE.md` in stage 6, but the seed's `CLAUDE.md` must stay in place so a resumed M0 session still finds the playbook.
+- **Decision:** Draft it as `CLAUDE.project.md`; stage 10 moves it over `CLAUDE.md`.
+- **Alternatives:** Replace `CLAUDE.md` now.
+- **Who:** Claude
+- **Revisit if:** Not applicable.
