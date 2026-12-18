@@ -158,3 +158,10 @@ Format:
 - **Alternatives:** Replace `CLAUDE.md` now.
 - **Who:** Claude
 - **Revisit if:** Not applicable.
+
+## 2026-12-18 — Stage 7: before you start
+- **Context:** M0 stage 7.
+- **Decision:** Claude created the personal cloud environment `arcadedashboard` (Jeff approved the settings). Jeff protects `main` before task 1. E1 (Good Till API, read-only) is a task in the plan; Jeff believes the login already works. Google Cloud: Jeff runs one reviewed bootstrap script in Cloud Shell (APIs, service accounts, a WIF provider for this repo in ArcadeHub's existing pool); everything after that is automated by GitHub Actions. Jeff provisions secrets. Neon moves to Launch with a new London project. Cloud sessions only; no local set-up guide.
+- **Alternatives:** Giving cloud sessions a Google Cloud key to run gcloud directly (rejected: a powerful long-lived credential in the environment); Jeff clicking through the console.
+- **Who:** Jeff; Claude for the Cloud Shell approach
+- **Revisit if:** The bootstrap needs re-running often.
