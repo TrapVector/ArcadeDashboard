@@ -1,0 +1,4 @@
+product_id,product_name,display_name,category,is_child_product,parent_product_name,active,selling_price
+P100,Meal Deal,,Food,0,,1,0.00
+P200,Fanta,,Drinks,0,,1,0.00
+P300,Game Credit,,Games,0,,1,0.00

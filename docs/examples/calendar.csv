@@ -1,0 +1,4 @@
+unit_id,date,dow,dow_name,week_start,month_start,is_bank_holiday,bank_holiday_name,school_period
+1,2027-01-04,1,Monday,2027-01-04,2027-01-01,false,,term
+1,2027-01-09,6,Saturday,2027-01-04,2027-01-01,false,,term
+1,2027-02-15,1,Monday,2027-02-15,2027-02-01,false,,half_term
