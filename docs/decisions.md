@@ -130,3 +130,17 @@ Format:
 - **Alternatives:** Not applicable.
 - **Who:** Jeff
 - **Revisit if:** E1 shows sale lines use a different product key.
+
+## 2026-12-18 — Stage 5: tech stack
+- **Context:** M0 stage 5. Versions and prices checked on 2026-12-17 (PyPI, npm, nodejs.org, cloud.google.com/run/pricing, neon.com/docs/introduction/plans).
+- **Decision:**
+  - Backend: Django 6.1, Python 3.12, uv (as ArcadeHub). JSON API with Django Ninja (typed; OpenAPI types generated for TypeScript). Served by gunicorn (WSGI); static PWA served by the same service (WhiteNoise), one origin.
+  - Database: Postgres 18 on Neon, a new project in Jeff's Neon organisation, which moves to the Launch plan (Free pauses at 100 CU-hours/project; this app needs roughly 90–180 a month). Direct connection for migrations, pooled for the app.
+  - Tablets: React 19, TypeScript strict, Vite, Tailwind, Node 26 LTS, npm. Offline queue in IndexedDB behind one storage module. vite-plugin-pwa when the offline task needs it.
+  - **Live updates by polling once a second against the business-event cursor, replacing SSE** (brief). SSE on Cloud Run bills every second a connection is open: about $27/month for 12-hour days, versus about $0–2 for polling. Polling also works through Neon's pooler and catches up after outages.
+  - Tests and checks: pytest + pytest-django against a real Postgres 18, Vitest + Testing Library, Playwright 1.66 (pinned exactly, Chromium), ruff, mypy with django-stubs, ESLint, Prettier. One `make check`.
+  - Hosting: one Cloud Run service in europe-west2, in ArcadeHub's Google Cloud project; Cloud Scheduler for the Good Till reconciliation poll; Secret Manager for secrets.
+  - Estimated cost: about $10–17/month, mostly Neon.
+- **Alternatives:** SSE (cost); Django REST Framework (more mature, untyped, wordier); Cloud SQL (similar price, new to Jeff); Python 3.13.
+- **Who:** Jeff (all as Claude recommended)
+- **Revisit if:** Polling latency feels slow on the tablets, or Neon or Cloud Run prices change.

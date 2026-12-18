@@ -149,6 +149,7 @@ Wording: Claude proposes on-screen text using the staff's own names for products
 
 ## 6. Data and state
 
+- Live updates: each tablet asks the server once a second for business events after the last one it has (by event ID), and applies them. No open connections; after an outage it simply catches up from its last event.
 - Postgres (Neon) holds all data: current-state tables plus a business-events table, written in one transaction through the service layer. Capacity taps, refills and (M3) temperature checks are insert-only, enforced by database permissions; a correction is a new row pointing at the one it replaces.
 - Kept indefinitely: orders, lines, business events, capacity and refill records. Volume is a few thousand events on a big day.
 - Nothing is deleted: this is audit data. Staff who leave are deactivated, not deleted, so history still shows who did what. Staff records hold only a display name, role and hashed PIN.
@@ -166,7 +167,7 @@ Wording: Claude proposes on-screen text using the staff's own names for products
 
 ## 8. Non-functional requirements
 
-- Fast: a Capacity or refill tap shows on screen immediately (optimistic), and on the other tablet within 2 seconds.
+- Fast: a Capacity or refill tap shows on screen immediately (optimistic), and on the other tablet within 2 seconds (polling once a second, §6).
 - Always on while the venue is open; the tablet survives a reload or restart and comes back to the locked dashboard.
 - Accessibility: large touch targets (at least 48px, bigger for Capacity), colour never the only signal (ageing and warnings also use icons or text), respects reduced motion.
 - Security: PINs hashed; manager actions re-confirmed by PIN; the tablets' device identity is a credential set up by a Manager; webhook requests are verified.
