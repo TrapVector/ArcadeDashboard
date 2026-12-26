@@ -10,4 +10,15 @@
 Thumbs.db
 *.log
 
-# Milestone 1 task 1 adds the stack's build and test output folders here.
+# Dependencies, build and test output.
+.venv/
+__pycache__/
+*.egg-info/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+node_modules/
+web/dist/
+web/coverage/
+test-results/

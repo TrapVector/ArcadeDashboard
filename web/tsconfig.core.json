@@ -1,0 +1,7 @@
+{
+  // Core again, without the browser's or Node's types: using either is a type error.
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "lib": ["ES2024"], "types": [] },
+  "include": ["src/core"],
+  "exclude": ["src/core/**/*.test.ts"]
+}

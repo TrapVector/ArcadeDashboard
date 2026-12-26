@@ -1,0 +1,64 @@
+[project]
+name = "arcade-dashboard"
+version = "0.1.0"
+description = "Tablet dashboard for the staff at Continue Arcades Hemel: Django service"
+requires-python = "==3.12.*"
+dependencies = [
+    "django>=6.1,<6.2",
+    "django-ninja>=1.8,<2",
+    "gunicorn>=27,<28",
+    "psycopg[binary]>=3.3,<4",
+    "whitenoise>=6.12,<7",
+]
+
+[dependency-groups]
+dev = [
+    "django-stubs[compatible-mypy]>=6.1,<6.2",
+    "mypy>=2",
+    "pytest>=9,<10",
+    "pytest-cov>=7,<8",
+    "pytest-django>=4.14,<5",
+    "ruff>=0.17,<0.18",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["B", "DTZ", "E", "F", "I", "N", "PT", "RUF", "S", "SIM", "TID", "UP", "W"]
+
+[tool.ruff.lint.per-file-ignores]
+"backend/tests/**" = ["S101", "S603", "S607"]
+
+# The clock rule, for the whole backend. backend/core/ruff.toml adds the rules for core.
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"datetime.datetime.now".msg = "Use an injected Clock (backend/core/clock.py)."
+"datetime.datetime.today".msg = "Use an injected Clock (backend/core/clock.py)."
+"datetime.datetime.utcnow".msg = "Use an injected Clock (backend/core/clock.py)."
+"datetime.date.today".msg = "Use an injected Clock (backend/core/clock.py)."
+"django.utils.timezone.now".msg = "Use an injected Clock (backend/core/clock.py)."
+"time.time".msg = "Use an injected Clock (backend/core/clock.py)."
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+files = ["backend", "manage.py"]
+plugins = ["mypy_django_plugin.main"]
+
+[tool.django-stubs]
+django_settings_module = "backend.config.test_settings"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "backend.config.test_settings"
+testpaths = ["backend/tests"]
+addopts = "--strict-markers --strict-config"
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+source = ["backend"]
+omit = ["backend/tests/*"]
+branch = true
