@@ -27,17 +27,17 @@ Sources:
 
 ## What this means for the till tasks
 
-**Webhooks**
+**Webhooks** (not used for now; kept in case they are added later)
 - The message holds only the event name and the sale's ID. The server then fetches `GET /sales/<id>`. Because a message carries no data we act on, a forged one could only make us re-read a sale.
 - Build the fetch URL from the ID, not from the `url` in the message, so the login token only ever goes to Good Till.
-- Answer within 10 seconds. A failed message is retried about an hour later, so the poll is the real safety net.
+- Answer within 10 seconds. A failed message is retried about an hour later.
 - `message_id` stays the same across retries. The message's time is UTC; sale times are in the store's time zone.
 
 **Delay**
 - The tills send data to Good Till every 30 seconds, so an order can reach the tablet up to about 30 seconds after payment, plus our own handling. An offline till sends its sales when it reconnects.
 
 **Poll (R6a)**
-- `from` and `to` are times, but the reference has no "changed since" filter. A sale from an offline till, or a sale voided later, could be missed by asking only for the last few minutes. So the poll should re-read the whole trading day each time, with `include_voided=1`, and skip what it already has.
+- `from` and `to` are times, but the reference has no "changed since" filter. A sale from an offline till, or a sale voided later, could be missed by asking only for the last few minutes. So the full check re-reads the whole trading day, with `include_voided=1`, and skips what it already has.
 - A refund or void on a later day than its sale needs the original found by its link, not by date.
 - The API overview says there is no rate limit today, and that this may change.
 
@@ -50,9 +50,9 @@ Sources:
 - Sales can include the customer's name, email and mobile and part of the card number. The adapter must keep only the fields it needs and never log a response.
 - `GET /staffs` returns till passcodes. Don't call it; use the names on the sale.
 
-## Proposal: sales arrive by polling, without webhooks
+## Sales arrive by polling, without webhooks
 
-**Not agreed yet.** The spec and plan are unchanged until Jeff agrees.
+Agreed by Jeff on 2026-12-26. The rules are in the spec (R6, R6a, R6c) and plan task 11; this section holds the reasoning.
 
 On 2026-12-26 the webhook page didn't finish loading for Jeff's login. Good Till says the store owner sets the webhook up, for the whole store, so webhooks are treated as unavailable during development.
 
@@ -83,20 +83,6 @@ A webhook has the same first step, so it would save only the second row. These a
 - Good Till has no rate limit today but says that may change. Four requests a minute, only while a tablet is on, is modest, and the interval can be raised.
 - With no webhook, refunds depend entirely on being listable, so the live check of refunds matters more.
 - If the checks stop working, no orders arrive and nothing else shows it. The tablets should say so.
-
-**What would change**
-
-| Where | Change |
-|---|---|
-| Spec R6 | Voids and refunds come from the poll, not from an event |
-| Spec R6a | The poll becomes the way sales arrive: quick check every 15 seconds, full check every 5 minutes, both settings |
-| Spec, new rule R6c | If the till hasn't been read for 2 minutes, the tablets show it (wording to agree in task 11) |
-| Spec §7 and §8 | Remove "missed or late webhook" and "webhook requests are verified"; add the till being unreachable |
-| Plan task 11 | Remove the webhook endpoint and the Cloud Scheduler job; add the two checks, the tablet trigger and R6c; the poll interval question is answered |
-| Plan task 15 | Remove "Good Till webhook registered by Jeff" from the go-live checklist |
-| `docs/before-you-start.md` | Remove the webhook signing secret |
-| `docs/roadmap.md` | M1 till order flow: polling only |
-| `CLAUDE.md` | Remove Cloud Scheduler from the hosting line, as nothing else in M1 uses it |
 
 Webhooks could be added later as a speed-up without changing anything else, because processing is idempotent on the sale ID.
 

@@ -20,7 +20,7 @@ This is the allowed dependency list. Anything else needs asking.
 - **Tablets (`web/`):** Node 26 LTS, npm. React 19, TypeScript strict with `noUncheckedIndexedAccess`, Vite, Tailwind CSS. API types generated from Django Ninja's OpenAPI schema (`openapi-typescript`). IndexedDB via `idb-keyval` for the offline queue. `vite-plugin-pwa` arrives with the offline task.
 - **Tests:** pytest + pytest-django against a real Postgres 18 (never mocks of SQL). Vitest + Testing Library (jsdom). Playwright 1.66.0, pinned exactly, Chromium only, with `@axe-core/playwright`.
 - **Lint and types:** ruff (lint and format), mypy with django-stubs. ESLint (flat config, typescript-eslint strict, react-hooks), Prettier.
-- **Hosting:** Google Cloud Run (europe-west2) in ArcadeHub's project, Cloud Scheduler, Secret Manager. Neon Launch plan.
+- **Hosting:** Google Cloud Run (europe-west2) in ArcadeHub's project, Secret Manager. Neon Launch plan.
 - **Live updates:** tablets poll `GET /api/events?after=<id>` once a second. No SSE or websockets.
 
 ## Commands

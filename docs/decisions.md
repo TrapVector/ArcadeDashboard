@@ -204,3 +204,10 @@ Format:
 - **Alternatives:** Polling only the last few minutes (misses late uploads and later voids).
 - **Who:** Claude (task 3)
 - **Revisit if:** The live results differ from the documentation.
+
+## 2026-12-26 — Till sales arrive by polling, not webhooks
+- **Context:** The webhook page in the POS Pro back office didn't load for Jeff, and Good Till sets webhooks up for the whole store. Jeff won't pursue that during development.
+- **Decision:** No webhooks. A quick check of Good Till every 15 seconds and a full check of the trading day every 5 minutes, triggered by the tablets while they are on. Estimated delay from payment to tablet: about 25 seconds, 50 at worst. The tablets show when the till hasn't been read for 2 minutes (R6c). Estimated cost: $2 to $3 a month before free allowances. Cloud Scheduler is dropped, as nothing else in M1 uses it. Task 11 now also depends on task 8, because the tablets trigger the checks. This replaces the webhook, `Verification-Token` and "whole trading day each time" points in today's task 3 entry, the 3-minute poll in the plan, and Cloud Scheduler in the stage 5 stack.
+- **Alternatives:** Cloud Scheduler once a minute (about 50 seconds, 95 at worst); waiting for webhooks.
+- **Who:** Jeff (as Claude recommended)
+- **Revisit if:** Good Till adds a rate limit, webhooks become available, or the delay bothers staff.

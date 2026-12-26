@@ -13,7 +13,7 @@ Milestones from M1 onwards. M0 (project setup) is done. Each milestone has a goa
 - Live updates (polling) and the offline action queue.
 - Capacity (+1/−1, warnings, graph with day-profile comparison) and Quick tracker (refills, slushie bowls and flavours).
 - Menu, recipe and till-mapping import; calendar import.
-- Till order flow: Good Till webhook and reconciliation poll → details queue → bar and kitchen stations → served; auto-serve, unmapped-product alerts, voids from the till, substitutions, buzzer numbers, ageing, kitchen chime.
+- Till order flow: Good Till polling → details queue → bar and kitchen stations → served; auto-serve, unmapped-product alerts, voids from the till, substitutions, buzzer numbers, ageing, kitchen chime.
 - Calendar with day and week views and staff notes; Today widget.
 - End-of-day close-out.
 - Experiment E1 (Good Till API, read-only) before the till tasks.
