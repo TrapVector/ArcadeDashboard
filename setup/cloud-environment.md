@@ -51,7 +51,7 @@ BASH_MAX_TIMEOUT_MS=1200000
 
 ## 4. Setup script
 
-The contents of `scripts/cloud-setup.sh`: Postgres 18 server binaries from PGDG, Node 26 from nodejs.org, and Playwright's Chromium. The environment holds its own copy, so when the script changes, save it there again (a session can propose this; Jeff approves). Project dependencies are installed by the SessionStart hook (`scripts/cloud-install.sh`), so they follow the lockfiles.
+The contents of `scripts/cloud-setup.sh`: Postgres 18 server binaries from PGDG, Node 26 from nodejs.org, and Playwright's Chromium. The environment holds its own copy, so when the script changes, save it there again (paste it in the environment's settings, or ask a session that runs in this environment to propose it). Project dependencies are installed by the SessionStart hook (`scripts/cloud-install.sh`), so they follow the lockfiles.
 
 ## 5. Check it works
 
