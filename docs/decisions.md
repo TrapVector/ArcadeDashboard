@@ -194,6 +194,31 @@ Format:
 - **Who:** Claude, with Jeff's agreement at each stage
 - **Revisit if:** Not applicable.
 
+## 2026-12-26 — Task 3: what the till tasks rely on from Good Till
+- **Context:** Experiment E1, from Good Till's documentation. Details and evidence in `docs/research/e1-goodtill.md`. Live confirmation is pending Jeff's run of the probe script.
+- **Decision:**
+  - A webhook only says "look at this sale". The server fetches the sale by ID, and builds that URL itself.
+  - Webhooks aren't signed: check the fixed `Verification-Token` header.
+  - The reconciliation poll re-reads the whole trading day, voids included, because Good Till documents no "changed since" filter. The documentation lists no refund event, so refunds rely on the poll until a live refund shows otherwise.
+  - The adapter keeps only the fields it needs, because sales can hold customer and card details. It never calls the staff list, which includes till passcodes.
+- **Alternatives:** Polling only the last few minutes (misses late uploads and later voids).
+- **Who:** Claude (task 3)
+- **Revisit if:** The live results differ from the documentation.
+
+## 2026-12-26 — Till sales arrive by polling, not webhooks
+- **Context:** The webhook page in the POS Pro back office didn't load for Jeff, and Good Till sets webhooks up for the whole store. Jeff won't pursue that during development.
+- **Decision:** No webhooks. A quick check of Good Till every 15 seconds and a full check of the trading day every 5 minutes, triggered by the tablets while they are on. Estimated delay from payment to tablet: about 25 seconds, 50 at worst. The tablets show when the till hasn't been read for 2 minutes (R6c). Estimated cost: $2 to $3 a month before free allowances. Cloud Scheduler is dropped, as nothing else in M1 uses it. Task 11 now also depends on task 8, because the tablets trigger the checks. This replaces the webhook, `Verification-Token` and "whole trading day each time" points in today's task 3 entry, the 3-minute poll in the plan, and Cloud Scheduler in the stage 5 stack.
+- **Alternatives:** Cloud Scheduler once a minute (about 50 seconds, 95 at worst); waiting for webhooks.
+- **Who:** Jeff (as Claude recommended)
+- **Revisit if:** Good Till adds a rate limit, webhooks become available, or the delay bothers staff.
+
+## 2026-12-26 — Task 3: Good Till live results
+- **Context:** Jeff ran the E1 probe against the live outlet.
+- **Decision:** The till tasks can rely on polling `GET /external/get_sales_details` alone: it has the lines, product IDs, till and staff names, voids and refunds. A refund is a separate `COMPLETED` sale whose metadata holds `original_sale_id`; its lines match the original's by `product_id`, and lines without one go to the "staff pick" alert (R6). A void of a sale we never saw creates nothing. Still open: whether `product_id` matches the POS Pro export.
+- **Alternatives:** Fetching each sale separately (not needed); watching the original sale for refunds (it doesn't change).
+- **Who:** Claude (task 3), from Jeff's run
+- **Revisit if:** The product IDs don't match the export, or Good Till changes its responses.
+
 ## 2026-12-26 — Task 1: scaffold choices
 - **Context:** M1 task 1. Implementation details the plan leaves open.
 - **Decision:**

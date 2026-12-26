@@ -68,9 +68,10 @@ Principle (Jeff, 2026-12-16): **as automatic as possible.** If staff don't need 
 - R3. A line mapped to "not tracked" is recorded on the order and closed automatically; it creates no stock movement.
 - R4. A line whose till product has no mapping is an error: it is logged as an alert for a Manager to map later, and never blocks staff or appears in their queues. When the Manager maps it, the line is processed under the new mapping. Its past lines are back-filled, creating their stock movements.
 - R5. Only lines that need a choice filled in, or preparation at a station, appear on a tablet.
-- R6. Voids come only from the till, so the till stays the one source of truth: there is no void button on the tablet. When a sale is refunded or voided on the till, its lines are voided automatically, from Good Till's event if it sends one (experiment E1), otherwise from the reconciliation poll (R6a). A partial refund voids the lines for the refunded products; if it's unclear which line, an alert asks staff to pick.
-- R6a. The server polls Good Till every few minutes (interval a setting) for sales and refunds it hasn't received, and processes any it finds as if their webhooks had arrived. Processing is idempotent on sale ID.
+- R6. Voids come only from the till, so the till stays the one source of truth: there is no void button on the tablet. When a sale is refunded or voided on the till, its lines are voided automatically, when the server's checks of Good Till find it (R6a). A partial refund voids the lines for the refunded products; if it's unclear which line, an alert asks staff to pick.
+- R6a. Sales, refunds and voids arrive by polling Good Till; there are no webhooks. A quick check every 15 seconds reads the last 15 minutes of sales. A full check every 5 minutes re-reads the trading day, voids included, and goes back to the last full check that worked if there was a gap. Both intervals are settings. The tablets trigger the checks while they are on, locked or not, and the server runs one check at a time. Processing is idempotent on sale ID. An order should reach the tablet about 25 seconds after payment, and within about 50.
 - R6b. In M1 only the till creates orders; there are no manual orders (staff food is rung on the till with a discount). Bookings become a second order source in M2.
+- R6c. If Good Till hasn't been read successfully for 2 minutes, the tablets show that till orders aren't arriving.
 - R7. There is no defer, skip or "unknown" option for a line. A genuine mistake is refunded or voided on the till (R6).
 
 ### 4.3 Sign-in and roles
@@ -159,7 +160,8 @@ Wording: Claude proposes on-screen text using the staff's own names for products
 ## 7. Errors and edge cases
 
 - Internet outage: R20. The tablet shows a clear "offline, N actions waiting" marker.
-- Missed or late webhook: the reconciliation poll picks the sale up (R6a). Webhooks and polls are idempotent on sale ID.
+- Good Till can't be reached: the tablets say so (R6c), the server keeps trying at a slower rate, and the next full check catches up (R6a).
+- A sale that reaches Good Till late, such as from an offline till: the full check picks it up (R6a).
 - Unmapped till product: R4.
 - Two tablets acting on the same line: the first action wins; the second sees the line's new state and is told it was already done.
 - Days run on venue local time (Europe/London), including across clock changes; a "day" is the trading day closed out by the Shift Lead.
@@ -170,7 +172,7 @@ Wording: Claude proposes on-screen text using the staff's own names for products
 - Fast: a Capacity or refill tap shows on screen immediately (optimistic), and on the other tablet within 2 seconds (polling once a second, §6).
 - Always on while the venue is open; the tablet survives a reload or restart and comes back to the locked dashboard.
 - Accessibility: large touch targets (at least 48px, bigger for Capacity), colour never the only signal (ageing and warnings also use icons or text), respects reduced motion.
-- Security: PINs hashed; manager actions re-confirmed by PIN; the tablets' device identity is a credential set up by a Manager; webhook requests are verified.
+- Security: PINs hashed; manager actions re-confirmed by PIN; the tablets' device identity is a credential set up by a Manager; only a registered tablet can trigger a till check.
 - Privacy: no customer data in M1; staff data limited to display name, role and hashed PIN.
 - Cost: hosting within £20–30 a month.
 
@@ -213,6 +215,6 @@ Numbered for good (O1, O2, …); numbers are never reused. Strike a question thr
 - ~~**O10. Undo window and who closes the day.**~~ Resolved 2026-12-17: R9, R18.
 - ~~**O11. Hold and void reasons.**~~ Resolved 2026-12-17: hold needs no reason; voids only from the till (R6, R15).
 - ~~**O12. Fixing a wrong detail.**~~ Resolved 2026-12-17: R15a.
-- ~~**O13. Manual orders.**~~ Resolved 2026-12-17: no manual orders; a reconciliation poll instead (R6a, R6b).
+- ~~**O13. Manual orders.**~~ Resolved 2026-12-17: no manual orders; the server polls the till instead (R6a, R6b).
 - ~~**O14. Substitutions.**~~ Resolved 2026-12-17: R15.
 

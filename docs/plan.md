@@ -89,11 +89,12 @@ All tasks are unblocked by M0: `docs/spec.md`, `docs/menu-import-format.md` (v1)
 - **Done when:** notes can be added, edited (history shows both versions), archived and found with the filter; the graph shows a comparison line from synthetic data.
 
 ### 11. Till orders in — **Strong model**
-**Depends on:** 3, 4, 5. **Touches:** `backend/adapters/goodtill/`, `backend/services/orders.py`, webhook and poll endpoints, Cloud Scheduler job config.
-- Good Till adapter (read-only: no write calls exist), with a fake built from E1's field shapes. Webhook endpoint (verified if E1 finds signing) and the reconciliation poll (R6a) run by Cloud Scheduler; idempotent on sale ID.
+**Depends on:** 3, 4, 5, 8. **Touches:** `backend/adapters/goodtill/`, `backend/services/orders.py`, the till check endpoint, the tablets' check timer in `web/src/core/`.
+- Good Till adapter (read-only: no write calls exist), with a fake built from E1's field shapes (`docs/research/e1-goodtill.md`, Live results). Quick and full checks (R6a), triggered by registered tablets, one at a time on the server; idempotent on sale ID. No webhooks (agreed 2026-12-26).
 - Orders and lines from sales (R1), per-station parts (R2a), auto-serve (R2, R3), unmapped-product alerts and back-fill on mapping (R4), voids and partial refunds from the till (R6).
-- **Ask first:** poll interval (recommended 3 minutes); anything E1 left open.
-- **Done when:** synthetic webhooks and poll responses create the right orders, lines and events, duplicates create nothing, and unmapped products show as a Manager alert.
+- The "till orders aren't arriving" marker (R6c).
+- **Ask first:** wording of the R6c marker (Claude proposes); a till line with no product, such as a promotion or miscellaneous item (recommended: keep it on the order, close it automatically, no alert); a line with a quantity above 1 (recommended: one order line per item, so each gets its own choices). Agreed 2026-12-26: quick check every 15 seconds, full check every 5 minutes.
+- **Done when:** synthetic Good Till responses create the right orders, lines and events, late sales, refunds and voids are picked up, duplicates create nothing, two tablets don't double the checks, a failing Good Till shows the R6c marker, and unmapped products show as a Manager alert.
 
 ### 12. Details queue
 **Depends on:** 8, 11. **Touches:** `web/src/ui/orders/`, backend details services.
@@ -114,7 +115,7 @@ All tasks are unblocked by M0: `docs/spec.md`, `docs/menu-import-format.md` (v1)
 
 ### 15. Go-live
 **Depends on:** 7, 14. **Touches:** `docs/go-live.md`.
-- `docs/go-live.md`: production checklist (menu import, calendar import, staff PINs, device registration, Good Till webhook registered by Jeff, kiosk settings re-checked).
+- `docs/go-live.md`: production checklist (menu import, calendar import, staff PINs, device registration, kiosk settings re-checked).
 - **Done when:** Jeff has both tablets running the production app for a full test shift.
 
 ---
