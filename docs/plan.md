@@ -59,7 +59,7 @@ All tasks are unblocked by M0: `docs/spec.md`, `docs/menu-import-format.md` (v1)
 - **Ask first:** wording on the PIN pad and lock screen (Claude proposes).
 - **Done when:** Playwright shows a locked dashboard, a PIN unlock, the idle lock after 2 minutes (with the injected clock), and a staff member blocked from a manager action, with screenshots.
 
-### 7. PWA and kiosk on the tablets *(parallel ok with 5)*
+### 7. PWA and kiosk on the tablets *(parallel ok with 8)*
 **Depends on:** 2, 6. **Touches:** `web/` PWA config (`vite-plugin-pwa`), `docs/kiosk.md`.
 - So the app can be tested in situ as early as possible (Jeff, 2026-12-26): an installable PWA (manifest, icons, service worker for the app shell only; data stays live), Screen Wake Lock, landscape lock, and it comes back to the locked dashboard after a restart or power cut.
 - `docs/kiosk.md`: kiosk browser set-up on the Tab A9+, step by step, pointing at production (and how to point a tablet at a preview).

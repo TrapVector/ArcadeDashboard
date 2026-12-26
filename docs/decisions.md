@@ -179,3 +179,17 @@ Format:
 - **Alternatives:** PWA and kiosk at the end.
 - **Who:** Jeff
 - **Revisit if:** Not applicable.
+
+## 2026-12-26 — Brief retired
+- **Context:** M0 stage 10.
+- **Decision:** `docs/brief.md` is deleted; its content now lives in the spec (§1–§9a), roadmap, decisions and import formats. Its staff naming notes (the venue's names for products) are deliberately not carried into the repo: they belong in the menu data (decision of 2026-12-17).
+- **Alternatives:** Not applicable.
+- **Who:** Claude
+- **Revisit if:** Not applicable.
+
+## 2026-12-26 — Milestone 0 complete
+- **Context:** M0 stage 10; `bash seed/check.sh` passed (15 M1 tasks).
+- **Decision:** Milestone 0 is complete. Profiles: `web-app` (tablet PWA, hosting changed to Google Cloud Run) on a `generic` base (Django service). Seed version 0.1.0. Contracts: menu import v1, calendar import v1, business events DRAFT (frozen before M3). Left open: spec O1 (stock-match tolerance, blocks the check after M2). Experiments E1 (M1 task 3), E2 and E3 (start of M2). `seed/` deleted.
+- **Alternatives:** Not applicable.
+- **Who:** Claude, with Jeff's agreement at each stage
+- **Revisit if:** Not applicable.

@@ -17,7 +17,7 @@ Paste as the first message of a new cloud session to start a task. For tasks alr
 **Acceptance criteria**
 - [ ] <observable, testable outcome>
 - [ ] <…>
-- [ ] The check command passes; screenshots for UI changes (see `CLAUDE.md`)
+- [ ] `make check` passes; tablet screenshots for UI changes (see `CLAUDE.md`)
 
 **References:** <spec sections, mockup links, decisions, related PRs>
 
