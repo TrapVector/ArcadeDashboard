@@ -193,3 +193,14 @@ Format:
 - **Alternatives:** Not applicable.
 - **Who:** Claude, with Jeff's agreement at each stage
 - **Revisit if:** Not applicable.
+
+## 2026-12-26 — Task 3: what the till tasks rely on from Good Till
+- **Context:** Experiment E1, from Good Till's documentation. Details and evidence in `docs/research/e1-goodtill.md`. Live confirmation is pending Jeff's run of the probe script.
+- **Decision:**
+  - A webhook only says "look at this sale". The server fetches the sale by ID, and builds that URL itself.
+  - Webhooks aren't signed: check the fixed `Verification-Token` header.
+  - The reconciliation poll re-reads the whole trading day, voids included, because Good Till documents no "changed since" filter. The documentation lists no refund event, so refunds rely on the poll until a live refund shows otherwise.
+  - The adapter keeps only the fields it needs, because sales can hold customer and card details. It never calls the staff list, which includes till passcodes.
+- **Alternatives:** Polling only the last few minutes (misses late uploads and later voids).
+- **Who:** Claude (task 3)
+- **Revisit if:** The live results differ from the documentation.
