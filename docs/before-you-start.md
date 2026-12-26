@@ -7,7 +7,7 @@ Tick items off as you go (edit this file, or tell a session "I've done X; tick i
 ## Before milestone 1, task 1
 
 - [x] **GitHub: Claude GitHub App** installed on this repo. *Check:* milestone 0 opened PR 1.
-- [ ] **GitHub: protect `main`.** Settings → Rules → Rulesets → New branch ruleset: target `main`, tick **Restrict deletions**, **Block force pushes** and **Require a pull request before merging** (no required approvals, since Jeff is the only reviewer). *Check:* `git push origin HEAD:main` from a session is refused.
+- [x] **GitHub: protect `main`.** Settings → Rules → Rulesets → New branch ruleset: target `main`, tick **Restrict deletions**, **Block force pushes** and **Require a pull request before merging** (no required approvals, since Jeff is the only reviewer). *Check:* `git push origin HEAD:main` from a session is refused.
 - [x] **Cloud environment `arcadedashboard`** created 2026-12-18 (`setup/cloud-environment.md`). Select it for every session on this repo. *Check:* the last section of that guide, after task 1.
 
 ## Before specific tasks

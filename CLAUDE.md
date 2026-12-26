@@ -33,6 +33,8 @@ make lint            # ruff check + ruff format --check + eslint + prettier --ch
 make test            # pytest + vitest, with coverage
 make e2e             # playwright (builds the PWA, runs Django with a test database, saves screenshots)
 make validate        # validates the example import files against their formats
+make format          # fixes what make lint can fix by itself
+make api-types       # after an API change: exports the schema, regenerates web/src/lib/api-types.ts
 make check           # typecheck + lint + test + validate + e2e — the definition of done
 ```
 

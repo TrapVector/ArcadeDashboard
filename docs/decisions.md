@@ -193,3 +193,18 @@ Format:
 - **Alternatives:** Not applicable.
 - **Who:** Claude, with Jeff's agreement at each stage
 - **Revisit if:** Not applicable.
+
+## 2026-12-26 — Task 1: scaffold choices
+- **Context:** M1 task 1. Implementation details the plan leaves open.
+- **Decision:**
+  - No admin site, sessions or user table yet. Task 4 chooses the user model, which is hard to change once a database has been migrated with it.
+  - TypeScript stays on 5.9: `openapi-typescript` supports only 5.x, and `typescript-eslint` nothing from 6.1 on.
+  - Tests start their own private Postgres 18 on a Unix socket and remove it afterwards; GitHub Actions passes `TEST_DATABASE_URL` for its service instead. `make dev` and `make e2e` use the same helper (`backend/testing/`), so `make dev` starts with an empty database each time.
+  - `/api/health` doesn't touch the database, so an uptime check never keeps Neon awake.
+  - The API schema (`web/openapi.json`) and the types generated from it are committed; `make check` fails if either is out of date. The API's docs pages are switched off.
+  - "Core is pure" is enforced three ways: ruff and ESLint bans, each with tests that lint code breaking the rule, and a second TypeScript check of `web/src/core/` with no browser or Node types.
+  - Only the two clock files may read the time, enforced by lint everywhere else.
+  - `scripts/cloud-setup.sh` also installs Node 26, because the cloud machine's own Node is 22.
+- **Alternatives:** Django's default user table now, replaced later; TypeScript 6 or 7 with overridden peer dependencies.
+- **Who:** Claude (task 1)
+- **Revisit if:** `openapi-typescript` supports a newer TypeScript; `make dev` needs data that survives a restart.
