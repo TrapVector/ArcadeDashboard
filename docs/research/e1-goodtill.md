@@ -151,5 +151,6 @@ Everything else is dropped before saving, card details above all: the same respo
 - Good Till mixes number types: the same amount can be text, a decimal or a whole number.
 
 **Still open**
+- The report combines the list and single-sale answers for refunds, so it doesn't prove the refund fields are in the list itself. If they aren't, the adapter fetches that one refund with `GET /sales/<id>`. Check in task 11.
 - Does `product_id` match the `product_id` in the POS Pro export? The script can check with `--product-export`. The menu import depends on it.
 - The real delay from payment to tablet, measured in task 11.
