@@ -22,7 +22,7 @@ Sources:
 | Can refunds be listed? | Probably, as sales of their own with negative quantities. That is how the reference says to record a refund through the API, and a sale also has a `refunds` list. | Reference: `POST /sale` (description only; never called), `GET /sales/:id` | *To confirm*, with the field that links a refund to its sale |
 | Do voids fire a webhook, and can they be listed? | Yes to both: `sale.voided`, and `include_voided=1` when listing. | Webhooks page; reference: `GET /external/get_sales_details` | *To confirm* the listing |
 | Can sales since a time be listed (R6a)? | Yes: `GET /external/get_sales_details` with `from`, `to` and `outlet_ids`, 50 sales a page. | Reference | *To confirm* |
-| How are webhooks registered? | By hand in the POS Pro back office, signed in as the store owner: one page with the URL and a choice of events. The page describes a single URL for the store. There is no API for it in the reference. | Webhooks page | Jeff to look at the page |
+| How are webhooks registered? | By hand in the POS Pro back office, signed in as the store owner: one page with the URL and a choice of events. The page describes a single URL for the store. There is no API for it in the reference. | Webhooks page | The page didn't load for Jeff (2026-12-26); see below |
 | Are they signed? | No. Each request carries a fixed `Verification-Token` header to compare with the token shown in the back office. The body isn't signed. | Webhooks page | Not needed |
 
 ## What this means for the till tasks
@@ -49,6 +49,56 @@ Sources:
 **Privacy**
 - Sales can include the customer's name, email and mobile and part of the card number. The adapter must keep only the fields it needs and never log a response.
 - `GET /staffs` returns till passcodes. Don't call it; use the names on the sale.
+
+## Proposal: sales arrive by polling, without webhooks
+
+**Not agreed yet.** The spec and plan are unchanged until Jeff agrees.
+
+On 2026-12-26 the webhook page didn't finish loading for Jeff's login. Good Till says the store owner sets the webhook up, for the whole store, so webhooks are treated as unavailable during development.
+
+**How it would work**
+- **Quick check, every 15 seconds:** ask for the sales of the last 15 minutes. One request, unless more than 50 sales fall in that window.
+- **Full check, every 5 minutes:** re-read the trading day with voids included. This catches late uploads from an offline till, and later voids. After a gap, such as overnight, it starts from the last full check that worked.
+- **What runs it:** the tablets. While a tablet is on, it asks our server every 15 seconds to check the till, locked or not. The server lets only one check run at a time, so two tablets don't double the requests. With no tablet on, nobody is waiting for an order, and the first tablet back triggers the catch-up.
+- Both intervals are settings. If Good Till answers with errors, the server slows down, and tries again.
+
+**Delay from payment to tablet**
+
+| Step | Typical | Worst, when all is working |
+|---|---|---|
+| Till sends the sale to Good Till (every 30 seconds) | 15 s | 30 s |
+| Wait for our next check (every 15 seconds) | 8 s | 15 s |
+| Fetch, save, and show on the tablet | 2 s | 5 s |
+| **Total** | **about 25 s** | **about 50 s** |
+
+A webhook has the same first step, so it would save only the second row. These are estimates until measured live.
+
+**Cost:** about 86,000 quick checks a month for 12-hour days. At about 1 second each, plus the full checks, that is roughly $2 to $3 a month of Cloud Run time, before the free allowance ([pricing](https://cloud.google.com/run/pricing), read 2026-12-26).
+
+**Other ways to run it**
+- Cloud Scheduler runs at most once a minute, so the typical delay would be about 50 seconds and the worst about 95.
+- Cloud Scheduler starting a request that loops all day keeps a server running and billed the whole time, which is why live updates don't use SSE.
+
+**Risks**
+- Good Till has no rate limit today but says that may change. Four requests a minute, only while a tablet is on, is modest, and the interval can be raised.
+- With no webhook, refunds depend entirely on being listable, so the live check of refunds matters more.
+- If the checks stop working, no orders arrive and nothing else shows it. The tablets should say so.
+
+**What would change**
+
+| Where | Change |
+|---|---|
+| Spec R6 | Voids and refunds come from the poll, not from an event |
+| Spec R6a | The poll becomes the way sales arrive: quick check every 15 seconds, full check every 5 minutes, both settings |
+| Spec, new rule R6c | If the till hasn't been read for 2 minutes, the tablets show it (wording to agree in task 11) |
+| Spec §7 and §8 | Remove "missed or late webhook" and "webhook requests are verified"; add the till being unreachable |
+| Plan task 11 | Remove the webhook endpoint and the Cloud Scheduler job; add the two checks, the tablet trigger and R6c; the poll interval question is answered |
+| Plan task 15 | Remove "Good Till webhook registered by Jeff" from the go-live checklist |
+| `docs/before-you-start.md` | Remove the webhook signing secret |
+| `docs/roadmap.md` | M1 till order flow: polling only |
+| `CLAUDE.md` | Remove Cloud Scheduler from the hosting line, as nothing else in M1 uses it |
+
+Webhooks could be added later as a speed-up without changing anything else, because processing is idempotent on the sale ID.
 
 ## Running the probe
 
