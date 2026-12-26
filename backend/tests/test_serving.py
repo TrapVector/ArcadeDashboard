@@ -7,6 +7,9 @@ from django.http import FileResponse
 from django.test import Client
 from pytest_django.fixtures import Settings
 
+# Closing a response ends the request, and Django then looks at its database connections.
+pytestmark = pytest.mark.django_db
+
 
 @pytest.fixture
 def built_app(tmp_path: Path, settings: Settings) -> None:
@@ -22,6 +25,7 @@ def test_root_serves_the_app_and_is_always_rechecked() -> None:
     assert isinstance(response, FileResponse)
     assert b"Tablet app" in response.getvalue()
     assert "max-age=0" in response["Cache-Control"]
+    response.close()
 
 
 @pytest.mark.usefixtures("built_app")

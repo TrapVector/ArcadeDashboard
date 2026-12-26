@@ -50,7 +50,7 @@ CSRF_COOKIE_SECURE = not DEBUG
 
 # WhiteNoise serves the built tablet app (web/dist) from the site's root.
 STATIC_URL = "/static/"
-WHITENOISE_ROOT = BASE_DIR / "web" / "dist"
+WHITENOISE_ROOT: Path | None = BASE_DIR / "web" / "dist"
 WHITENOISE_INDEX_FILE = True
 WHITENOISE_USE_FINDERS = False
 WHITENOISE_MAX_AGE = 0

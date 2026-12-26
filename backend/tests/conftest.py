@@ -16,5 +16,5 @@ def django_db_modify_db_settings() -> Iterator[None]:
     with postgres_server() as url:
         database = settings.DATABASES["default"]
         database.update(database_from_url(url))
-        database["TEST"]["NAME"] = f"test_arcade_{uuid4().hex[:12]}"
+        database.setdefault("TEST", {})["NAME"] = f"test_arcade_{uuid4().hex[:12]}"
         yield

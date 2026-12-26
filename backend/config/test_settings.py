@@ -11,3 +11,6 @@ os.environ["DJANGO_ALLOWED_HOSTS"] = "testserver"
 os.environ["DATABASE_URL"] = "postgres://unused.invalid/unused"
 
 from backend.config.settings import *  # noqa: F403
+
+# Tests don't need a built tablet app. The ones about serving it make their own.
+WHITENOISE_ROOT = None

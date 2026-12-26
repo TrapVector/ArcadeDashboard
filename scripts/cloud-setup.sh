@@ -15,8 +15,11 @@ if [ ! -x /usr/lib/postgresql/18/bin/postgres ]; then
   codename=$(. /etc/os-release && echo "$VERSION_CODENAME")
   echo "deb [signed-by=/etc/apt/keyrings/pgdg.asc] https://apt.postgresql.org/pub/repos/apt $codename-pgdg main" \
     > /etc/apt/sources.list.d/pgdg.list
-  # Only this source: the machine's other ones may be blocked, and aren't needed.
-  apt-get update -qq -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/pgdg.list -o Dir::Etc::sourceparts=-
+  # One of the machine's own sources may be blocked; the install below fails if anything's missing.
+  apt-get update -qq || true
+  # Tests start their own server, so don't create and start a default one.
+  mkdir -p /etc/postgresql-common/createcluster.d
+  echo "create_main_cluster = false" > /etc/postgresql-common/createcluster.d/no-main.conf
   DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends postgresql-18
 fi
 
