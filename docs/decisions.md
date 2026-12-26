@@ -218,6 +218,7 @@ Format:
 - **Alternatives:** Fetching each sale separately (not needed); watching the original sale for refunds (it doesn't change).
 - **Who:** Claude (task 3), from Jeff's run
 - **Revisit if:** The product IDs don't match the export, or Good Till changes its responses.
+
 ## 2026-12-26 — Task 1: scaffold choices
 - **Context:** M1 task 1. Implementation details the plan leaves open.
 - **Decision:**

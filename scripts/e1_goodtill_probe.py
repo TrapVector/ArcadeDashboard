@@ -5,13 +5,19 @@ Jeff runs this in Cloud Shell with his own login. It needs only Python's standar
 
     python3 scripts/e1_goodtill_probe.py
     python3 scripts/e1_goodtill_probe.py --product-export ~/products.csv
+    python3 scripts/e1_goodtill_probe.py --timing
+    python3 scripts/e1_goodtill_probe.py --live 10
+
+--timing measures, from past sales, how long tickets are open and how soon Good Till has them.
+--live also watches for that many minutes while the till is in use, to see whether unpaid
+tickets can be read and how soon a paid one appears.
 
 Read-only: apart from the login itself, it can only send GET requests, and only to the paths
 in ALLOWED. Anything else raises an error before it leaves the machine.
 
-Private: the report holds field names, types and yes/no answers. It never prints a value from
-Good Till (no names, prices, counts, IDs or dates), and it saves nothing to disk. The staff
-list is never requested, because Good Till includes till passcodes in it.
+Private: the report holds field names, types, yes/no answers and typical delays in seconds. It
+never prints a value from Good Till (no names, prices, counts, IDs or dates), and it saves nothing
+to disk. The staff list is never requested, because Good Till includes till passcodes in it.
 """
 
 from __future__ import annotations
@@ -20,6 +26,7 @@ import argparse
 import csv
 import datetime as dt
 import getpass
+import http.client
 import json
 import re
 import sys
@@ -107,7 +114,9 @@ class ReadOnlyClient:
             headers["Content-Type"] = "application/json"
         if self._token:
             headers["Authorization"] = f"Bearer {self._token}"
-        request = urllib.request.Request(url, data=data, headers=headers, method=method)
+        request = urllib.request.Request(  # noqa: S310 (always BASE_URL)
+            url, data=data, headers=headers, method=method
+        )
         shown = re.sub(UUID, "<id>", path)
         time.sleep(PAUSE_SECONDS)
         try:
@@ -115,7 +124,7 @@ class ReadOnlyClient:
                 return json.load(response)
         except urllib.error.HTTPError as error:
             raise ProbeError(f"{method} {shown} answered HTTP {error.code}.") from None
-        except (urllib.error.URLError, TimeoutError):
+        except (OSError, http.client.HTTPException):  # no network, a timeout, a dropped connection
             raise ProbeError(f"{method} {shown} could not be reached.") from None
         except ValueError:
             raise ProbeError(f"{method} {shown} did not answer with JSON.") from None
@@ -227,6 +236,155 @@ def is_refund(sale: dict[str, Json]) -> bool:
     return negative_line or number(details(sale).get("total")) < 0 or "REFUND" in status(sale)
 
 
+# --- How long things take --------------------------------------------------------------------
+
+LONDON = ZoneInfo("Europe/London")
+WATCH_SECONDS = 5
+FINISHED = ("COMPLETED", "VOIDED", "REFUNDED")
+
+
+def now() -> dt.datetime:
+    return dt.datetime.now(dt.UTC)  # noqa: TID251 (runs on its own, without the backend)
+
+
+def moment(value: Json, zone: dt.tzinfo) -> dt.datetime | None:
+    try:
+        return dt.datetime.strptime(str(value), "%Y-%m-%d %H:%M:%S").replace(tzinfo=zone)
+    except ValueError:
+        return None
+
+
+def item_added(line: dict[str, Json]) -> dt.datetime | None:
+    """sequence_no is when the till added the item, in milliseconds, in the documentation."""
+    added = number(line.get("sequence_no"))
+    return dt.datetime.fromtimestamp(added / 1000, dt.UTC) if 1e12 < added < 1e13 else None
+
+
+def spread(gaps: list[float]) -> str:
+    """The middle and the slow end, never a count. Under 5 sales is too few to describe."""
+    if len(gaps) < 5:
+        return "too few sales to say"
+    ordered = sorted(gaps)
+    middle, slow = ordered[len(ordered) // 2], ordered[int(len(ordered) * 0.9)]
+    return f"half within {middle:.0f} seconds, nine in ten within {slow:.0f}"
+
+
+def say_timing(sales: list[dict[str, Json]]) -> None:
+    ticket_open: list[float] = []
+    stored_after_adding: list[float] = []
+    stored_after_paying: list[float] = []
+    synced_after_paying: list[float] = []
+    stored_early: list[bool] = []
+    for sale in sales:
+        paid = moment(sale.get("sales_date_time"), LONDON)
+        added = [when for line in lines(sale) if (when := item_added(line))]
+        # In the documentation's examples created_at is UTC, unlike the sale's own time.
+        stored = [when for line in lines(sale) if (when := moment(line.get("created_at"), dt.UTC))]
+        synced = [number(line.get("last_sync_date")) for line in lines(sale)]
+        if not (paid and added and stored):
+            continue
+        ticket_open.append((paid - min(added)).total_seconds())
+        stored_after_adding.append((min(stored) - min(added)).total_seconds())
+        stored_after_paying.append((max(stored) - paid).total_seconds())
+        stored_early.append((paid - min(stored)).total_seconds() > 2)
+        if max(synced) > 1e9:
+            synced_after_paying.append(max(synced) - paid.timestamp())
+    print("\n## Timing, from past sales")
+    say("First item added to payment", spread(ticket_open))
+    say("First item added to stored (created_at)", spread(stored_after_adding))
+    say("Payment to last line stored (created_at)", spread(stored_after_paying))
+    say("Payment to last sync (last_sync_date)", spread(synced_after_paying))
+    say("Sales with a line stored before payment", how_many(stored_early))
+
+
+class Watch:
+    """Looks at the last few minutes again and again, and notes when things first appear."""
+
+    # Good Till documents only the first. The others are guesses, sent as harmless GET filters.
+    ASKS: tuple[tuple[str, dict[str, str]], ...] = (
+        ("documented listing", {}),
+        ("asking for incomplete sales", {"include_incomplete": "1", "include_parked": "1"}),
+        ("asking for order_status TAKEN", {"order_status": "TAKEN"}),
+        ("asking for order_status PARKED", {"order_status": "PARKED"}),
+    )
+
+    def __init__(self, client: ReadOnlyClient, outlet_id: str) -> None:
+        self.client = client
+        self.outlet_id = outlet_id
+        self.known: set[str] = set()
+        self.delays: list[float] = []
+        self.unpaid_seen: dict[str, bool] = {}  # no entry means Good Till never answered
+        self.unpaid_lines: dict[str, list[tuple[Json, Json, Json]]] = {}
+        self.unpaid_changed = False
+
+    def look(self, name: str, extra: dict[str, str], *, first: bool) -> None:
+        since = now().astimezone(LONDON) - dt.timedelta(minutes=15)
+        params = {
+            "from": f"{since:%Y-%m-%d %H:%M:%S}",
+            "to": f"{since + dt.timedelta(days=1):%Y-%m-%d %H:%M:%S}",
+            "timezone": "local",
+            "include_voided": "1",
+            "limit": str(PAGE_SIZE),
+            **extra,
+        }
+        if self.outlet_id:
+            params["outlet_ids[]"] = self.outlet_id
+        found = rows(self.client.get("/external/get_sales_details", params))
+        self.unpaid_seen.setdefault(name, False)
+        for sale in found:
+            sale_id = str(sale.get("id"))
+            if status(sale) not in FINISHED:
+                self.unpaid_seen[name] = True
+                content = [
+                    (x.get("id"), x.get("quantity"), x.get("is_removed")) for x in lines(sale)
+                ]
+                before = self.unpaid_lines.setdefault(sale_id, content)
+                self.unpaid_changed = self.unpaid_changed or content != before
+                continue
+            if sale_id not in self.known:
+                self.known.add(sale_id)
+                paid = moment(sale.get("sales_date_time"), LONDON)
+                if paid and not first and status(sale) == "COMPLETED":
+                    self.delays.append((now() - paid).total_seconds())
+
+    def run(self, minutes: int) -> None:
+        end = now() + dt.timedelta(minutes=minutes)
+        turn = 0
+        while now() < end:
+            left = (end - now()).total_seconds() / 60
+            print(f"Watching the till, {left:.0f} minutes left...", file=sys.stderr)
+            for name, extra in self.ASKS if turn % 3 == 0 else self.ASKS[:1]:
+                try:
+                    self.look(name, extra, first=turn == 0)
+                except ProbeError as error:
+                    print(f"{error} Carrying on.", file=sys.stderr)
+            turn += 1
+            time.sleep(WATCH_SECONDS)
+
+    def say(self) -> None:
+        print("\n## Watching the till live")
+        say("Payment to first seen by us", spread(self.delays))
+        for name, _ in self.ASKS:
+            seen = self.unpaid_seen.get(name)
+            say(f"Unpaid tickets show, {name}", "no answer" if seen is None else yes_no(seen))
+        changed = self.unpaid_changed if self.unpaid_lines else None
+        say("An unpaid ticket's items changed while we watched", yes_no(changed))
+
+
+def timing_report(client: ReadOnlyClient, login: Json, minutes: int) -> None:
+    outlet_id = str(login.get("current_outlet_id") or "")
+    probe = Probe(client, outlet_id, 7)
+    probe.collect()
+    watch = Watch(client, outlet_id)
+    if minutes:
+        watch.run(minutes)
+    print("===== BEGIN E1 TIMING REPORT (safe to share) =====")
+    say_timing([sale for sale in probe.sales if not is_void(sale) and not is_refund(sale)])
+    if minutes:
+        watch.say()
+    print("\n===== END E1 TIMING REPORT =====")
+
+
 # --- The report -------------------------------------------------------------------------
 
 
@@ -269,7 +427,7 @@ class Probe:
 
     def collect(self) -> None:
         """Read whole days, newest first: a week, then on until a refund and a void turn up."""
-        today = dt.datetime.now(ZoneInfo("Europe/London")).date()
+        today = now().astimezone(LONDON).date()
         for back in range(self.days):
             print(f"Reading sales, day {back + 1} of up to {self.days}...", file=sys.stderr)
             self._collect_day(today - dt.timedelta(days=back))
@@ -510,6 +668,8 @@ def main() -> int:
     parser.add_argument("--days", type=int, default=31, help="most days to look back (default 31)")
     parser.add_argument("--product-export", help="POS Pro product export (CSV) to compare IDs with")
     parser.add_argument("--export-column", default="product_id", help="its product ID column")
+    parser.add_argument("--timing", action="store_true", help="only measure delays")
+    parser.add_argument("--live", type=int, default=0, metavar="MINUTES", help="also watch live")
     options = parser.parse_args()
 
     def ask(prompt: str) -> str:
@@ -521,7 +681,10 @@ def main() -> int:
         subdomain = ask("Good Till subdomain: ")
         username = ask("Username: ")
         login = client.login(subdomain, username, getpass.getpass("Password (hidden): "))
-        report(client, login, options)
+        if options.timing or options.live:
+            timing_report(client, login, max(0, min(options.live, 60)))
+        else:
+            report(client, login, options)
     except ProbeError as error:
         print(f"Stopped: {error}", file=sys.stderr)
         return 1

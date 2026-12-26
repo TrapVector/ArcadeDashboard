@@ -87,6 +87,46 @@ A webhook has the same first step, so it would save only the second row. These a
 
 Webhooks could be added later as a speed-up without changing anything else, because processing is idempotent on the sale ID.
 
+## Open tickets, before payment
+
+**Question (Jeff, 2026-12-26):** can we read a ticket while it is still being rung up, so orders reach the tablet before payment and feel like part of the work?
+
+**Answer so far:** nothing documented lets us. The tills do share some unpaid tickets with Good Till, so a live check is worth doing before ruling it out.
+
+What Good Till's pages say:
+- The [API reference](https://apidoc.thegoodtill.com/) lists only completed sales, plus voided ones if asked. It has no filter for open, saved or parked sales, and no way to find their IDs. `GET /external_sale/sales` does list outstanding orders, but only those created outside the till, such as web orders.
+- No [webhook event](https://support.thegoodtill.com/support/webhook) covers a ticket being opened, saved or changed.
+- The [back office sales page](https://support.thegoodtill.com/support/sales) does show "taken" (opened, not completed) and "parked" (saved) sales. So Good Till holds some of them.
+- [Tables sync to the other tills](https://support.thegoodtill.com/syncing-guidelines) within about 30 seconds, and staff are told to [save a sale](https://support.thegoodtill.com/what-are-flagged-sales) before opening it on another till.
+
+| | Leaves the till by itself? |
+|---|---|
+| A completed sale | Yes |
+| A saved sale or a table | Probably, once staff press save |
+| Items on a ticket nobody has saved | Not documented. The live check shows it |
+
+If open tickets only appear once saved, staff would have to save every order before taking payment. That is an extra step on every sale, which works against the aim.
+
+Completed sales may also arrive faster than the 30 seconds Good Till quotes. In the reference's example of an ordinary till sale, Good Till stored the line about 1 second after the receipt number was made. If that is normal here, most of our delay is our own 15-second check, which we can shorten.
+
+### Live check
+
+Two read-only runs, with the script fetched as in "Running the probe":
+- `python3 e1.py --timing`, at any time. From the last week's sales: how long a ticket is open before payment, and how soon Good Till has it. Reading tickets early can't save more time than tickets stay open.
+- `python3 e1.py --live 10`, while the till is in use. Looks every 5 seconds for unpaid tickets, and times how soon paid ones appear. During it: ring up one item and leave it for a minute; save the ticket and wait a minute; add an item, save, and wait a minute; then void it.
+
+The last three questions it asks use filters Good Till doesn't document. An unknown filter on a GET request changes nothing, but it may simply be ignored.
+
+### Ways to make the tablets useful sooner
+
+**Proposal, not agreed.** The spec and plan are unchanged.
+
+1. **Start kitchen orders on the tablet (recommended).** Staff tap the meal deal and its choices while the customer is still ordering. The kitchen sees it at once, with no shouting. When the till sale arrives, the server matches it to the order by product and time, and nothing is left to fill in. The choices are entered once, as now; the extra is one tap for the item. A till sale with no match still appears for its details, so nothing is lost. An order with no sale after a few minutes is flagged. This changes spec R6b ("only the till creates orders") and R1, and needs its own rules for matching.
+2. **Check Good Till every 5 seconds instead of 15.** Saves about 5 seconds on average, for roughly $7 a month of Cloud Run time in place of $2 to $3, before free allowances. Worth doing if the live check shows sales arrive quickly.
+3. **Read open tickets**, if the live check finds them without staff having to save. Undocumented, so it could stop working without notice.
+
+Options 1 and 2 work together. The delay matters much less with option 1, because the kitchen no longer waits for the till.
+
 ## Running the probe
 
 The script needs only Python, sends nothing but GET requests after the login, saves nothing, and prints field names, types and yes/no answers.
