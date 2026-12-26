@@ -172,3 +172,10 @@ Format:
 - **Alternatives:** Food safety before bookings.
 - **Who:** Jeff (all as Claude recommended)
 - **Revisit if:** The M1 go/no-go fails.
+
+## 2026-12-26 — Stage 9: M1 plan agreed
+- **Context:** Jeff's review of the M1 plan.
+- **Decision:** Order, sizes and "Done when"s agreed. PWA install and kiosk set-up move up to task 7 (after deploy and the shell), so the app can be tested in situ as early as possible; the last task becomes go-live only. 15 tasks.
+- **Alternatives:** PWA and kiosk at the end.
+- **Who:** Jeff
+- **Revisit if:** Not applicable.

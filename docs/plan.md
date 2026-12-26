@@ -59,58 +59,63 @@ All tasks are unblocked by M0: `docs/spec.md`, `docs/menu-import-format.md` (v1)
 - **Ask first:** wording on the PIN pad and lock screen (Claude proposes).
 - **Done when:** Playwright shows a locked dashboard, a PIN unlock, the idle lock after 2 minutes (with the injected clock), and a staff member blocked from a manager action, with screenshots.
 
-### 7. Live updates and offline queue — **Strong model**
+### 7. PWA and kiosk on the tablets *(parallel ok with 5)*
+**Depends on:** 2, 6. **Touches:** `web/` PWA config (`vite-plugin-pwa`), `docs/kiosk.md`.
+- So the app can be tested in situ as early as possible (Jeff, 2026-12-26): an installable PWA (manifest, icons, service worker for the app shell only; data stays live), Screen Wake Lock, landscape lock, and it comes back to the locked dashboard after a restart or power cut.
+- `docs/kiosk.md`: kiosk browser set-up on the Tab A9+, step by step, pointing at production (and how to point a tablet at a preview).
+- **Ask first:** which kiosk browser (Fully Kiosk or FreeKiosk), checked against their current features and prices.
+- **Done when:** Jeff has the locked dashboard running on a tablet at the venue, in kiosk mode, surviving a reboot, and the Playwright PWA checks pass.
+
+### 8. Live updates and offline queue — **Strong model**
 **Depends on:** 6. **Touches:** `backend/api/events.py`, `web/src/core/sync.ts`, `web/src/lib/storage.ts`.
 - `GET /api/events?after=<id>` polled once a second; the tablet applies events to local state and survives reloads from its last cursor.
 - Offline queue (R20): actions queue in IndexedDB with `client_action_id`, send in order when back online, and the "offline, N waiting" marker. Conflicts: first action wins; the loser is told (§7).
 - **Ask first:** wording of the offline marker.
 - **Done when:** a Playwright test shows an action on one tablet appearing on a second within 2 seconds, and actions taken offline arriving once, in order, after reconnecting.
 
-### 8. Capacity and Quick tracker
-**Depends on:** 5, 7. **Touches:** `web/src/ui/widgets/`, backend capacity and refill services.
+### 9. Capacity and Quick tracker
+**Depends on:** 5, 8. **Touches:** `web/src/ui/widgets/`, backend capacity and refill services.
 - Capacity (R21–R24): +1/−1 big buttons with no PIN, count never below 0, warnings at 90% and 100% by colour and icon, 10-second undo. Graph of today's count.
 - Quick tracker (R26–R27): popcorn refill, two slushie bowl buttons showing their current flavour, new bag, new cup; one tap each, 10-second undo; slushie flavour change with PIN (R26a); stock movements through recipes.
 - **Ask first:** button labels and layout (Claude proposes with screenshots).
 - **Done when:** taps work from the locked dashboard with no PIN, show on the other tablet within 2 seconds, and record events against the device; screenshots of both widgets at each warning level.
 
-### 9. Calendar and day profiles *(parallel ok with 8)*
-**Depends on:** 7. **Touches:** `backend/` calendar app, `web/src/ui/calendar/`, Capacity graph comparison line.
+### 10. Calendar and day profiles *(parallel ok with 9)*
+**Depends on:** 8. **Touches:** `backend/` calendar app, `web/src/ui/calendar/`, Capacity graph comparison line.
 - Calendar import per `docs/calendar-import-format.md` v1 with day profiles; Claude generates the first CSV from ArcadeHub and gives it to Jeff (not committed).
 - Day and week views, notes with versions, history and archive filter (R32–R36), Today widget.
 - Capacity graph's comparison line from the last day of the same profile (R25).
 - **Ask first:** none.
 - **Done when:** notes can be added, edited (history shows both versions), archived and found with the filter; the graph shows a comparison line from synthetic data.
 
-### 10. Till orders in — **Strong model**
+### 11. Till orders in — **Strong model**
 **Depends on:** 3, 4, 5. **Touches:** `backend/adapters/goodtill/`, `backend/services/orders.py`, webhook and poll endpoints, Cloud Scheduler job config.
 - Good Till adapter (read-only: no write calls exist), with a fake built from E1's field shapes. Webhook endpoint (verified if E1 finds signing) and the reconciliation poll (R6a) run by Cloud Scheduler; idempotent on sale ID.
 - Orders and lines from sales (R1), per-station parts (R2a), auto-serve (R2, R3), unmapped-product alerts and back-fill on mapping (R4), voids and partial refunds from the till (R6).
 - **Ask first:** poll interval (recommended 3 minutes); anything E1 left open.
 - **Done when:** synthetic webhooks and poll responses create the right orders, lines and events, duplicates create nothing, and unmapped products show as a Manager alert.
 
-### 11. Details queue
-**Depends on:** 7, 10. **Touches:** `web/src/ui/orders/`, backend details services.
+### 12. Details queue
+**Depends on:** 8, 11. **Touches:** `web/src/ui/orders/`, backend details services.
 - Order cards in arrival order (till, staff member, time, items, total); choice buttons per slot, buzzer number (R14), corrections until close-out (R15a); ageing colours (R17).
 - **Ask first:** card layout and wording (Claude proposes with screenshots).
 - **Done when:** a synthetic meal deal sale can be fully detailed in 2 taps per choice, the line leaves the queue, and screenshots show fresh, amber and red cards.
 
-### 12. Station queues and kitchen chime
-**Depends on:** 11. **Touches:** `web/src/ui/prep/`, backend prep services.
+### 13. Station queues and kitchen chime
+**Depends on:** 12. **Touches:** `web/src/ui/prep/`, backend prep services.
 - Bar and kitchen queues by device role (R13); start cooking, ready, served; hold (no reason); substitution (R15); kitchen chime once per new order and the optional repeat (R16).
 - **Ask first:** chime sound choice.
 - **Done when:** a meal deal's kitchen and bar parts move independently and the line is served when both are; the chime plays in a test with the injected clock.
 
-### 13. End of day
-**Depends on:** 8, 12. **Touches:** `web/src/ui/end-of-day/`, backend close-out service.
+### 14. End of day
+**Depends on:** 9, 13. **Touches:** `web/src/ui/end-of-day/`, backend close-out service.
 - Still-open list, close-out with Shift Lead or Manager PIN, blocked while any line is open or held, Capacity drop (R18, R24), `day.closed` event; time-to-details and time-to-served per line on the dashboard.
 - **Done when:** close-out is refused with an open line, succeeds once it's served, and resets Capacity to 0.
 
-### 14. Kiosk set-up and go-live
-**Depends on:** 2, 13. **Touches:** `web/` PWA config (`vite-plugin-pwa`), `docs/kiosk.md`, `docs/go-live.md`.
-- Installable PWA, Screen Wake Lock, comes back to the locked dashboard after a restart.
-- `docs/kiosk.md`: kiosk browser set-up on the Tab A9+ step by step; `docs/go-live.md`: production checklist (menu import, calendar import, staff PINs, device registration, Good Till webhook registered by Jeff).
-- **Ask first:** which kiosk browser (Fully Kiosk or FreeKiosk), checked against their current features and prices.
-- **Done when:** Jeff has both tablets running the production app for a test shift.
+### 15. Go-live
+**Depends on:** 7, 14. **Touches:** `docs/go-live.md`.
+- `docs/go-live.md`: production checklist (menu import, calendar import, staff PINs, device registration, Good Till webhook registered by Jeff, kiosk settings re-checked).
+- **Done when:** Jeff has both tablets running the production app for a full test shift.
 
 ---
 
