@@ -51,7 +51,7 @@ BASH_MAX_TIMEOUT_MS=1200000
 
 ## 4. Setup script
 
-None yet. Task 1 adds `scripts/cloud-setup.sh` (Postgres 18 server binaries from PGDG, as ArcadeHub does, and a pre-warmed Playwright Chromium) and saves it to the environment once it has run cleanly. Project dependencies are installed by the SessionStart hook (`scripts/cloud-install.sh`), so they follow the lockfiles.
+The contents of `scripts/cloud-setup.sh`: Postgres 18 server binaries from PGDG, Node 26 from nodejs.org, and Playwright's Chromium. The environment holds its own copy, so when the script changes, save it there again (a session can propose this; Jeff approves). Project dependencies are installed by the SessionStart hook (`scripts/cloud-install.sh`), so they follow the lockfiles.
 
 ## 5. Check it works
 
