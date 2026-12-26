@@ -2,7 +2,9 @@
 
 M1 task 3. Can the till order tasks rely on Good Till for sales, refunds and voids?
 
-**Status:** answered from Good Till's documentation (read 2026-12-26). Rows marked *to confirm* wait for Jeff's run of `scripts/e1_goodtill_probe.py` against the live outlet. The published API reference was generated in March 2021, so the live shapes matter.
+**Result: yes.** Sales, refunds and voids can all be read by polling, with the product, till and staff member on each sale. One check is left: that these product IDs match the POS Pro export.
+
+Based on Good Till's documentation (read 2026-12-26) and Jeff's run of `scripts/e1_goodtill_probe.py` against the live outlet the same day. The published reference was generated in March 2021 and is out of date in places; where they differ, trust the live results.
 
 Sources:
 - [API reference](https://apidoc.thegoodtill.com/) ("reference" below)
@@ -15,13 +17,13 @@ Sources:
 
 | Question | Answer | Evidence | Live check |
 |---|---|---|---|
-| Does a sale line carry `product_id`? | Yes, as a UUID. It is null on lines that aren't a product, such as a promotion or a miscellaneous item. | Reference: `GET /sales/:id`, `GET /external/get_sales` | *To confirm*, and that it is the same ID as in the POS Pro export |
-| The till? | Yes: `register_id`. `GET /registers` gives the names. | Reference: `GET /sales/:id`, `GET /registers` | *To confirm* |
-| The staff member? | Yes: `staff_id`. The newer example of `GET /sales/:id` also has `staff_name` and `register_name`, but both are blank because it is a web order. | Reference: `GET /sales/:id` | *To confirm* the names are filled in for till sales |
-| Do refunds fire a webhook? | Not documented. The sale events are `sale.completed`, `sale.transferred`, `sale.voided` and `sale.web_order_status_updated`. A refund may arrive as `sale.completed` for a new sale. | Webhooks page | Only a real refund with the webhook switched on can show this (task 11) |
-| Can refunds be listed? | Probably, as sales of their own with negative quantities. That is how the reference says to record a refund through the API, and a sale also has a `refunds` list. | Reference: `POST /sale` (description only; never called), `GET /sales/:id` | *To confirm*, with the field that links a refund to its sale |
-| Do voids fire a webhook, and can they be listed? | Yes to both: `sale.voided`, and `include_voided=1` when listing. | Webhooks page; reference: `GET /external/get_sales_details` | *To confirm* the listing |
-| Can sales since a time be listed (R6a)? | Yes: `GET /external/get_sales_details` with `from`, `to` and `outlet_ids`, 50 sales a page. | Reference | *To confirm* |
+| Does a sale line carry `product_id`? | Yes, as a UUID. It is null on lines that aren't a product, such as a promotion or a miscellaneous item. | Reference: `GET /sales/:id`, `GET /external/get_sales` | Every line has the field; some are empty. Every ID sold is in Good Till's own product list. Not yet compared with the POS Pro export |
+| The till? | Yes: `register_id`. `GET /registers` gives the names. | Reference: `GET /sales/:id`, `GET /registers` | Confirmed on every sale, with the name included |
+| The staff member? | Yes: `staff_id`. The newer example of `GET /sales/:id` also has `staff_name` and `register_name`, but both are blank because it is a web order. | Reference: `GET /sales/:id` | Confirmed on every sale, with the name included |
+| Do refunds fire a webhook? | Not documented. The sale events are `sale.completed`, `sale.transferred`, `sale.voided` and `sale.web_order_status_updated`. A refund may arrive as `sale.completed` for a new sale. | Webhooks page | Not tested; webhooks aren't used |
+| Can refunds be listed? | Yes, as sales of their own with negative quantities. | Reference: `POST /sale` (description only; never called), `GET /sales/:id` | Confirmed, with a link to the original sale (below) |
+| Do voids fire a webhook, and can they be listed? | Yes to both: `sale.voided`, and `include_voided=1` when listing. | Webhooks page; reference: `GET /external/get_sales_details` | Listing confirmed |
+| Can sales since a time be listed (R6a)? | Yes: `GET /external/get_sales_details` with `from`, `to` and `outlet_ids`, 50 sales a page. | Reference | Confirmed, including paging. Oldest first |
 | How are webhooks registered? | By hand in the POS Pro back office, signed in as the store owner: one page with the URL and a choice of events. The page describes a single URL for the store. There is no API for it in the reference. | Webhooks page | The page didn't load for Jeff (2026-12-26); see below |
 | Are they signed? | No. Each request carries a fixed `Verification-Token` header to compare with the token shown in the back office. The body isn't signed. | Webhooks page | Not needed |
 
@@ -48,7 +50,7 @@ Sources:
 
 **Privacy**
 - Sales can include the customer's name, email and mobile and part of the card number. The adapter must keep only the fields it needs and never log a response.
-- `GET /staffs` returns till passcodes. Don't call it; use the names on the sale.
+- `GET /staffs` returns till passcodes. Don't call it; the names are on the sale.
 
 ## Sales arrive by polling, without webhooks
 
@@ -81,7 +83,6 @@ A webhook has the same first step, so it would save only the second row. These a
 
 **Risks**
 - Good Till has no rate limit today but says that may change. Four requests a minute, only while a tablet is on, is modest, and the interval can be raised.
-- With no webhook, refunds depend entirely on being listable, so the live check of refunds matters more.
 - If the checks stop working, no orders arrive and nothing else shows it. The tablets should say so.
 
 Webhooks could be added later as a speed-up without changing anything else, because processing is idempotent on the sale ID.
@@ -94,7 +95,7 @@ The script needs only Python, sends nothing but GET requests after the login, sa
 2. Download and run it:
 
    ```
-   curl -fsSLo e1.py https://raw.githubusercontent.com/TrapVector/ArcadeDashboard/m1/3-goodtill-api-check/scripts/e1_goodtill_probe.py
+   curl -fsSLo e1.py https://raw.githubusercontent.com/TrapVector/ArcadeDashboard/main/scripts/e1_goodtill_probe.py
    python3 e1.py
    ```
 
@@ -107,4 +108,48 @@ To check that sale lines use the same product IDs as the POS Pro export, upload 
 
 ## Live results
 
-Waiting for the first run.
+From the run on 2026-12-26. "Some" and "all" describe the days the script read, not a guarantee.
+
+**One request is enough.** `GET /external/get_sales_details` returns whole sales with their lines, till and staff names. There is no need to fetch each sale, or the till list.
+
+Fields the adapter needs from it:
+
+| Field | Type | Use |
+|---|---|---|
+| `id` | UUID text | Sale ID, for idempotency |
+| `outlet_id` | UUID text | Check it is our outlet |
+| `order_status` | text (`COMPLETED`, `VOIDED`) | Voids |
+| `sales_date_time` | date and time text | Sale time, in the store's time zone |
+| `order_no`, `receipt_no` | whole number, number as text | Matching a card to a receipt |
+| `register.id`, `register.register_name` | UUID text, text | Till |
+| `staff.id`, `staff.staff_name` | UUID text, text | Staff member |
+| `sales_details.total` | number as text | Total |
+| `sales_details.metadata` | JSON stored as text | `is_refund_sale`, `original_sale_id` |
+| `sales_details.sales_items[].id` | UUID text | Line ID |
+| `sales_details.sales_items[].product_id` | UUID text or null | Product |
+| `sales_details.sales_items[].product_name` | text | Name for unmapped products |
+| `sales_details.sales_items[].quantity` | whole number | Can be above 1; negative on refunds |
+| `sales_details.sales_items[].item_type`, `is_removed` | text, whole number | Meanings to check in task 11 |
+
+Everything else is dropped before saving, card details above all: the same response holds the last digits of the card, the authorisation code and the payment reference.
+
+**Refunds**
+- A refund is a new sale with status `COMPLETED`, so status alone doesn't show it. Look for `is_refund_sale` in the metadata, or negative quantities.
+- `original_sale_id` in the metadata holds the original sale's ID, so a refund on a later day still finds its order.
+- The link names the sale, not the line. Match lines by `product_id`.
+- Some refund lines have no `product_id`. Good Till's help page says that refunding without ticking the items records a miscellaneous item. Those need the "staff pick the line" alert (R6).
+- The original sale doesn't change: its status and its `refunds` list stay as they were. Re-reading it would never show the refund.
+
+**Voids**
+- Voided sales have status `VOIDED`, still have their lines, and some have no payments. They may be baskets cleared before anyone paid. A void of a sale we never saw must not create an order.
+
+**Lines without a product**
+- Some ordinary lines have no `product_id`. The reference shows this for promotions and miscellaneous items. They can't be mapped, so R4 doesn't fit them (question in task 11).
+
+**Paging**
+- Sales come oldest first, 50 at most a page. When a page is full, read on: the newest sales are on the last page.
+- Good Till mixes number types: the same amount can be text, a decimal or a whole number.
+
+**Still open**
+- Does `product_id` match the `product_id` in the POS Pro export? The script can check with `--product-export`. The menu import depends on it.
+- The real delay from payment to tablet, measured in task 11.

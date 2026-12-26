@@ -211,3 +211,10 @@ Format:
 - **Alternatives:** Cloud Scheduler once a minute (about 50 seconds, 95 at worst); waiting for webhooks.
 - **Who:** Jeff (as Claude recommended)
 - **Revisit if:** Good Till adds a rate limit, webhooks become available, or the delay bothers staff.
+
+## 2026-12-26 — Task 3: Good Till live results
+- **Context:** Jeff ran the E1 probe against the live outlet.
+- **Decision:** The till tasks can rely on polling `GET /external/get_sales_details` alone: it has the lines, product IDs, till and staff names, voids and refunds. A refund is a separate `COMPLETED` sale whose metadata holds `original_sale_id`; its lines match the original's by `product_id`, and lines without one go to the "staff pick" alert (R6). A void of a sale we never saw creates nothing. Still open: whether `product_id` matches the POS Pro export.
+- **Alternatives:** Fetching each sale separately (not needed); watching the original sale for refunds (it doesn't change).
+- **Who:** Claude (task 3), from Jeff's run
+- **Revisit if:** The product IDs don't match the export, or Good Till changes its responses.
